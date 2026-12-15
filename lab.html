@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>三维实验室 · 译游 GameLex</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="compare.css" />
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="icon" href="logo.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="index.html"
+          ><img src="logo.svg" alt="" />译游<span>GameLex</span></a
+        >
+        <nav>
+          <a href="index.html">术语图鉴</a
+          ><a href="index.html#translate">黑话翻译器</a
+          ><a class="active" href="#light">三维实验室</a>
+        </nav>
+        <a id="savedLink" href="index.html#saved">我的收藏</a>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="intro">
+        <div>
+          <h1>三维实验室</h1>
+          <p>拖动场景或调整参数，看看每个变化从哪里来。</p>
+        </div>
+        <div class="tabs">
+          <a href="#light">01　光照</a><a href="#material">02　材质</a
+          ><a href="#rig">03　骨骼</a>
+        </div>
+      </div>
+      <section class="bench">
+        <div class="screen">
+          <canvas
+            id="viewport"
+            width="1080"
+            height="720"
+            aria-label="交互式三维场景，参数也可以用右侧滑杆调整"
+          ></canvas>
+          <div id="type">WebGL 2</div>
+          <span id="instruction"></span>
+          <div id="fallback" hidden>
+            <p>当前设备无法显示三维场景，已切换到二维互动示意。</p>
+            <canvas id="simple" width="864" height="468"></canvas
+            ><label id="fallbackLabel" for="simpleRange"></label
+            ><input id="simpleRange" type="range" value="60" />
+          </div>
+        </div>
+        <div class="desk">
+          <div class="row">
+            <h2 id="name"></h2>
+            <button id="restore">↺ 重置</button>
+          </div>
+          <div id="options"></div>
+          <div id="tip" role="status"></div>
+        </div>
+      </section>
+      <div id="reading">
+        <h2>继续探索</h2>
+        <div id="links"></div>
+      </div>
+      <footer>译游 GameLex　·　实时光影与关节求解示意</footer>
+    </main>
+    <script src="terms.js?v=2"></script>
+    <script src="art.js?v=2"></script>
+    <script src="models.js"></script>
+    <script src="diagrams.js?v=2"></script>
+    <script src="renderer.js"></script>
+    <script src="lab.js"></script>
+  </body>
+</html>

@@ -40,9 +40,11 @@ const ordered = [
   ...new Set([...featured.map((k) => terms.find((q) => q.id === k)), ...terms]),
 ];
 const anim = (id) =>
-  !"sun ao gi uv prefab transform cull audio bake morph"
-    .split(" ")
-    .includes(id);
+  extraIds.has(id)
+    ? moving.has(id)
+    : !"sun ao gi uv prefab transform cull audio bake morph"
+        .split(" ")
+        .includes(id);
 const preset = {
   bloom: 0.86,
   ik: 0.64,
@@ -110,9 +112,25 @@ function toggle(id) {
     $("favorite").innerHTML =
       icon("save") + (saved.has(id) ? "取消收藏" : "收藏");
 }
+const thumbs =
+  typeof IntersectionObserver === "undefined"
+    ? null
+    : new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            if (entry.isIntersecting) {
+              const el = entry.target,
+                id = el.dataset.id;
+              demo(el, id, 0.48, preset[id] ?? 0.62);
+              thumbs.unobserve(el);
+            }
+        },
+        { rootMargin: "350px" },
+      );
 function render() {
+  thumbs?.disconnect();
   $("count").textContent = saved.size;
-  const q = $("query").value.trim().toLowerCase();
+  const q = mode === "saved" ? "" : $("query").value.trim().toLowerCase();
   const { results } = translate(q, terms);
   let data = ordered.filter(
     (t) =>
@@ -135,9 +153,17 @@ function render() {
         i +
         '">' +
         icon(
-          ["grid", "sun", "bone", "camera", "cube", "spark", "game", "layers"][
-            i
-          ],
+          [
+            "grid",
+            "sun",
+            "bone",
+            "camera",
+            "cube",
+            "spark",
+            "game",
+            "layers",
+            "mic",
+          ][i],
         ) +
         name +
         "</button>",
@@ -190,7 +216,8 @@ function render() {
     .querySelectorAll("canvas")
     .forEach((el) => {
       const id = el.dataset.id;
-      demo(el, id, 0.48, preset[id] ?? 0.62);
+      if (thumbs) thumbs.observe(el);
+      else demo(el, id, 0.48, preset[id] ?? 0.62);
       const article = el.closest("article");
       article.querySelector("button").style.top =
         view === "cards" ? "calc(" + el.offsetHeight + "px + 10px)" : "10px";
@@ -332,6 +359,16 @@ function detail(t) {
       history.replaceState(history.state, "", "#term/" + dest.id);
       route();
     };
+  const compare = setupCompare(
+    t,
+    () => draw(),
+    () => {
+      playing = false;
+      play();
+      time += 1 / 30;
+      draw();
+    },
+  );
   let time = 0.48,
     last = performance.now(),
     playing = anim(t.id) && !reduced.matches;
@@ -339,10 +376,11 @@ function detail(t) {
     const v = Number($("strength").value);
     $("val").textContent = v + "%";
     demo($("demo"), t.id, time, v / 100);
+    compare(time);
   }
   function tick(now) {
     if (!playing) return;
-    time += Math.min(0.05, (now - last) / 1000);
+    time += Math.min(0.05, (now - last) / 1000) * Number($("speed").value);
     last = now;
     draw();
     frame = requestAnimationFrame(tick);
@@ -385,7 +423,8 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#term/"]');
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
     e.preventDefault();
-    history.pushState({ inApp: true }, "", a.hash);
+    if (modal.open) history.replaceState(history.state, "", a.hash);
+    else history.pushState({ inApp: true }, "", a.hash);
     route();
   }
 });
@@ -423,14 +462,19 @@ function analyze() {
   const text = $("wish").value.trim(),
     { results, unknown } = translate(text, terms);
   const previousEngine = $("engine")?.selectedIndex || 0;
+  const lastEdit = $("brief")?.dataset.edited
+    ? $("brief").value
+    : $("manual")?.value;
   const area = $("results");
+  clarify(text, results);
   if (!text) {
     area.textContent = "";
     return;
   }
   if (!results.length) {
-    area.textContent =
-      "暂时没认出来。试着说清楚什么东西、什么时候、发生什么变化。";
+    area.textContent = $("clarify").children.length
+      ? "这个说法有几种实现方式。选中上面的效果，再看演示。"
+      : "暂时没认出来。试着说清楚什么东西、什么时候、发生什么变化。";
     return;
   }
   area.innerHTML =
@@ -490,9 +534,37 @@ function analyze() {
       lines.join("\n");
   }
   $("engine").selectedIndex = previousEngine;
-  area.onchange = brief;
+  function preserve(value) {
+    if (!$("manual")) {
+      const panel = document.createElement("details");
+      panel.innerHTML =
+        '<summary>保留的手动修改</summary><textarea id="manual" aria-label="保留的手动修改" rows="5"></textarea>';
+      area.append(panel);
+    }
+    $("manual").value = value;
+  }
+  if (lastEdit) preserve(lastEdit);
+  $("brief").oninput = () => ($("brief").dataset.edited = "yes");
+  area.onchange = (e) => {
+    if (e.target.tagName === "TEXTAREA") return;
+    if ($("brief").dataset.edited) {
+      preserve($("brief").value);
+      delete $("brief").dataset.edited;
+    }
+    brief();
+  };
   brief();
   $("copyBrief").onclick = () => copy($("brief").value);
+  $("copyBrief").insertAdjacentHTML(
+    "afterend",
+    '<button id="export">下载 Markdown</button>',
+  );
+  $("export").onclick = () =>
+    downloadText(
+      "GameLex.md",
+      "# 游戏效果需求\\n\\n".replaceAll("\\n", "\n") +
+        $("brief").value.replaceAll("\n", "\n\n"),
+    );
   area
     .querySelectorAll("[data-view]")
     .forEach(
@@ -509,11 +581,16 @@ $("examples")
           "上下楼梯时脚底贴着台阶，走路到跑步的动作过渡要自然。",
           "冲刺时身后留下一道蓝光，视野变宽，落地时镜头抖一下，不要运动模糊。",
           "让灯牌自己亮，周围有一圈光，还要照亮旁边的墙。",
+          "从室内走到室外，画面先白一下再慢慢看清，阳光穿过树叶，空气中飘着灰尘。",
+          "我希望打击感更强",
         ][i];
         analyze();
       }),
   );
-$("run").onclick = analyze;
+$("run").onclick = () => {
+  if (!$("brief")) analyze();
+  $("results").scrollIntoView({ block: "nearest" });
+};
 $("wish").oninput = analyze;
 $("clear").onclick = () => {
   if (rec) rec.abort();

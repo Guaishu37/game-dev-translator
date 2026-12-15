@@ -63,6 +63,108 @@ fsm|有限状态机|Finite State Machine|状态机/FSM/巡逻追击/巡逻和追
 nav|导航网格|Navigation Mesh|navmesh/寻路/绕开障碍/绕过障碍/绕路/自动走/自动找路/自动导航/绕开墙/自己走过去|给角色一张能走的地面地图。|从可通行表面生成相邻多边形，寻路先找连通走廊，再求路径。角色半径会影响窄门通行，移动物体通常还要配合局部避障。|扩大障碍周围的安全距离，让路径拐点向外移动。|通行余量|AI Navigation · NavMeshSurface|Navigation System · Nav Mesh Bounds|NavigationRegion3D
 cull|视锥剔除|Frustum Culling|视野外/屏幕外不渲染/相机外/看不到不画/视锥体/视野剔除|跳过完全落在相机视野外的物体。|用包围体测试物体是否在视锥外，减少不必要的绘制。镜头内被墙挡住的对象还需遮挡剔除，停止渲染也不代表逻辑停更。|改变俯视图中的相机朝向，只有视锥内的标记保持高亮。|相机朝向|Camera · Frustum Culling|View Frustum Culling|Camera3D · frustum
 audio|空间音频|Spatial Audio|3D音效/立体声定位/声音远近/脚步声方向/左右耳/越远越小/听声辨位/声音方向/声音变小|用方向和距离线索表现声源的位置。|把声源变换到听者坐标，按距离衰减并进行左右声道分配。精确上下定位还需要更多线索。图中声道表仅示意，不播放声音。|让声源从左移到右，观察左右声道和距离衰减。|声源位置|Audio Source · Spatial Blend|Sound Attenuation|AudioStreamPlayer3D
+# 光照与阴影
+ambient|环境光|Ambient Light|环境亮度/整体补光/暗部太黑/阴面全黑|从四面八方给暗面留一点亮度。|简单环境光用一个底色近似周围来光。强度过高会冲淡明暗关系，也不能表现附近红墙的局部反弹。|抬高石球背光侧的亮度，保留主光方向。|环境亮度|Environment Lighting|Sky Light|Environment · Ambient Light
+area|面光源|Area Light|矩形灯/柔光箱/柔光灯/长条灯箱|像一扇亮窗，有实际的发光面积。|光从表面上不同位置射出，遮挡边缘会产生半影。只改变亮度无法替代面积，实时阴影支持取决于管线。|扩大灯面，观察物体背后的影子如何变软。|灯面宽度|HDRP · Area Light|Rect Light|烘焙发光面 / 多灯近似
+temperature|色温|Color Temperature|灯光偏黄/偏冷的光/暖黄灯光/冷白光/暖光灯|用开尔文值描述光的冷暖倾向。|较低色温偏橙，较高色温偏蓝。相机白平衡也会改变观感，比较灯具时先锁定白平衡和曝光。|让同一个白球从烛光下的暖黄变为天光下的冷蓝。|色温|Light · Color Temperature|Light · Temperature|Light3D · light_temperature
+falloff|光照衰减|Light Attenuation|光衰/越远越暗/距离衰减/灯光范围|描述离开光源后，照度随距离如何变化。|理想点光源在相同入射角下遵循距离平方反比。引擎还会在作用距离附近淡出，避免形成突兀边界。|把白球移离灯泡，观察受光量和距离的关系。|光源距离|Light · Range|Attenuation Radius|OmniLight3D · Attenuation
+cookie|灯光投影纹理|Light Cookie|光斑图案/树叶投影/百叶窗光影/斑驳光影|把一张图案投进光束里。|光照计算用投影纹理调制亮度，可以模拟窗格和树叶。图案本身不会形成真实遮挡几何，也不会自动跟随物体变形。|改变投影条纹的宽度，在地板上投出百叶窗光斑。|条纹间距|Light Cookie|Light Function|Light3D · Projector
+probe|光照探针|Light Probe|动态物体补光/探针采样/移动角色忽明忽暗|在空间中采样光照，让移动物体也能获得间接光。|预先在多个位置记录入射光信息，运行时按物体所在位置插值。墙两边亮度差很大时，探针放置不当容易漏光。|移动白球，让它逐渐从冷色探针过渡到暖色探针。|采样位置|Light Probes / APV|Volumetric Lightmap|LightmapGI · Probes
+reflectionprobe|反射探针|Reflection Probe|反射球/环境倒影/环境反射探针/反射捕获|从固定位置记录四周景色，供附近表面反射。|常把六个方向捕获为立方体贴图。离采样点太远时视差会错位，实时更新探针也可能很昂贵。|让金属球在两个房间之间移动，切换反射环境。|环境混合|Reflection Probe|Sphere Reflection Capture|ReflectionProbe
+cascade|级联阴影|Cascaded Shadow Maps|CSM/阴影分级/远处阴影模糊/级联分割|给近景和远景分配不同精度的阴影。|沿相机深度把可见范围分段，每段单独生成阴影贴图。近端分得越细，远端能用的分辨率就越紧张。|移动第一道分界线，比较相同数量的阴影采样格如何分布。|第一段范围|URP · Cascade Splits|Directional Light · Cascades|DirectionalLight3D · Split
+bias|阴影偏移|Shadow Bias|阴影痤疮/阴影漂浮/自阴影条纹/影子脱离|让阴影比较时留一点深度余量。|余量太小，表面可能把自己误判成遮挡物。太大时接触处又会漏光，看起来像物体离开了地面。|逐步去掉球面上的伪条纹，在球底出现亮缝前停下。|深度偏移|Light · Bias|Shadow Bias|Light3D · shadow_bias
+fog|距离雾|Distance Fog|空气透视/大气透视/远山发白/远处发白/远景变淡/越远越朦胧|让远处景物逐渐融入空气的颜色。|根据到相机的距离计算透射率，把表面颜色混向雾色。它可以拉开空间层次，通常无法单独产生局部可见的光束。|近树保持深色，远山随雾浓度增加而淡去。|雾密度|Lighting · Fog|Exponential Height Fog|Environment · Fog
+heightfog|高度雾|Height Fog|贴地雾/低空雾/山谷有雾/地面一层雾/山腰的雾|让雾的浓度随海拔变化。|按世界高度分布介质，低处可积聚更多雾。要使雾沿地形表面起伏，还需局部体积或采样地形高度。|逐渐抬升谷底的雾层，让山顶仍然露在外面。|雾层高度|HDRP · Fog Base Height|Exponential Height Fog|Environment · Fog Height
+sky|天空盒|Skybox|天空球/天空背景/换天空/天空贴图|把远处的天空画成转头可见的背景。|用视线方向采样天空纹理或程序天空，通常忽略相机平移。要让背景影响物体亮度，还需要把天空纳入环境光照。|水平转动视角，观察星空相对地平线的变化。|天空旋转|Skybox Material|Sky Atmosphere / Sky Dome|Environment · Sky
+# 材质与渲染
+pbr|基于物理的渲染|Physically Based Rendering|PBR/物理材质渲染/真实感材质|用光和表面的物理规律约束材质外观。|根据粗糙度、金属度等参数分配漫反射和镜面反射能量。照明环境不同，同一份材质也会显得不同。|在同一束光下对比陶瓷、磨砂金属和抛光金属。|光源方位|Lit Shader|Default Lit|StandardMaterial3D
+albedo|基础色|Base Color|Albedo/固有色/底色贴图/漫反射贴图|描述表面本来的颜色，不把场景光影画进去。|非金属常把基础色用于漫反射，金属工作流会用它给反射染色。如果贴图里已经画了阴影，换光时会出现双重阴影。|固定光源，把球的底色从紫色换到金色，观察白色高光。|底色色相|Base Map|Base Color|Albedo
+specular|镜面高光|Specular Highlight|反光亮点/白色高光/镜面亮斑/高光跟着|光源在表面形成的方向性亮斑。|视线、入射方向和法线共同决定亮斑位置。粗糙度控制扩散程度，物体转动时画在底色上的白点不会像真实高光那样移动。|移动灯光，看亮点沿球面滑过。|入射方向|Lit · Specular Highlights|Specular|Material · Specular
+sss|次表面散射|Subsurface Scattering|SSS/皮肤透光/耳朵透红/蜡的质感/玉石透光/树叶透光|光进入材料后，在附近另一个位置透出。|散射使皮肤、玉石或蜡的明暗交界变柔和。薄叶背光也可以用透射近似，透明度无法直接表现材料内部的扩散。|让逆光下的薄边透出一圈暖红，厚的中心仍然偏暗。|散射距离|HDRP · Subsurface Scattering|Subsurface Profile|Material · Subsurf Scatter
+coat|清漆层|Clear Coat|车漆/清漆/亮漆/上釉|在底层材质外再加一层光滑反射。|表层与底层拥有各自的高光宽度，像车漆上覆盖的透明薄层。简单把底层变光滑会一起抹去底层的粗糙感。|保留宽而暗的底层高光，再叠一道锐利的亮斑。|涂层强度|URP · Complex Lit|Clear Coat|Material · Clearcoat
+aniso|各向异性反射|Anisotropic Reflection|拉丝金属/头发高光/条状高光/各向异性高光|让高光沿某个表面方向拉长。|不同切线方向的粗糙度不同，产生丝绸、拉丝钢或发丝常见的长条亮斑。切线不连续时方向可能突然翻转。|让圆形高光沿水平方向拉伸，保持球形不变。|方向差异|HDRP · Anisotropy|Anisotropy|Material · Anisotropy
+refraction|折射|Refraction|玻璃扭曲/水下扭曲/水面扭曲/透过玻璃/热浪扭曲|光穿过介质边界时改变传播方向。|折射率和入射角决定光线的弯折。游戏中常用法线偏移背景采样坐标来近似，屏幕边缘可能缺失背景信息。|让玻璃球内部的方格偏移，球外的线条保持不动。|折射偏移|HDRP · Refraction|Refraction|Material · Refraction
+alpha|透明混合|Alpha Blending|半透明/透明度/渐隐渐现/淡入淡出|把前景颜色按透明程度混到背景上。|最常见的混合用源透明度在前景与背景之间插值。多个透明层的绘制顺序会影响结果，大面积叠加还会重复着色。|把实心水晶逐渐变成能看见背景方格的玻璃。|不透明度|Surface Type · Transparent|Translucent|Transparency · Alpha
+clip|透明度裁剪|Alpha Clipping|镂空贴图/透明裁剪/透明测试/树叶抠图/抠掉背景|低于阈值的像素直接不画。|保留下来的片元通常按不透明表面处理，适合叶片和铁丝网。边界只有保留和舍弃两种结果，远看容易出现闪烁。|提高裁剪阈值，让叶片边缘逐渐缩小，内部保持实色。|裁剪阈值|Alpha Clipping|Masked · Clip Value|Alpha Scissor
+displace|顶点位移|Vertex Displacement|顶点偏移/真实凹凸/改变轮廓/顶点动画/地形起伏|在渲染前移动顶点，改变真实可见轮廓。|可用高度贴图或函数修改顶点位置。网格太稀会出现折线，渲染中的位移通常不会自动更新物理碰撞和剔除边界。|提高地形波峰，观察轮廓线随网格一起隆起。|高度倍率|Shader Graph · Vertex Position|World Position Offset|Spatial Shader · VERTEX
+decal|贴花|Decal|地面印记/脚印/墙上涂鸦/弹痕贴图/贴纸投影|把局部图案投到已有表面上。|在指定投影区域修改颜色、法线等属性，无需重做整张贴图。投影过深时也可能误投到背后的物体。|让地上的脚印逐步延伸，保留石板原有的接缝。|足迹数量|Decal Projector|Decal Actor|Decal
+toon|卡通着色|Cel Shading|赛璐璐/二次元渲染/色阶阴影/三渲二/Toon Shading|把连续明暗切分成清晰的色块。|对受光值分段，或查询一张色阶纹理。段数越少，明暗边界越突出。描边通常要另做一层处理。|把球面从两段明暗逐步过渡到多层色阶。|明暗层数|Shader Graph · Step|Material · Ramp|Diffuse Mode · Toon
+outline|轮廓描边|Outline|黑色描边/高亮外框/物品描边/黑边线/选中边框|在物体外沿画出一条可辨识的线。|可以扩张背面几何，也可以检测屏幕深度或法线的变化。前者有世界尺度，后者更容易保持固定像素宽度。|把可拾取物的轮廓加粗，保持内部材质不变。|线条宽度|Renderer Feature / Shader|Custom Depth + Post Process|Next Pass / Inverted Hull
+mip|多级渐远纹理|Mipmapping|MipMap/多级纹理/远处贴图闪烁/纹理层级|为同一纹理准备多张缩小版本。|根据一个屏幕像素覆盖的纹理面积选择合适级别，减轻远处的闪烁。预过滤会占用额外存储，选择过粗会模糊细节。|切换远处方格的预过滤等级，观察高频图案逐渐合并。|采样层级|Generate Mipmaps|Mip Gen Settings|Import · Mipmaps
+# 镜头与后期
+exposure|自动曝光|Auto Exposure|眼睛适应/视觉适应/暗适应/明适应/先白一下/慢慢看清/室内走到室外/忽明忽暗/eye adaptation|根据场景亮度逐渐调节画面曝光。|测量亮度后确定目标曝光，再随时间靠近目标。适应速度控制从刺眼到看清需要多久。范围太宽时，亮物进出画面会引起亮度抽动。|走出暗室后先过曝，随后逐渐恢复山谷的细节。|适应速度|HDRP · Exposure · Automatic|Auto Exposure · Speed Up / Down|CameraAttributes · Auto Exposure
+tonemap|色调映射|Tone Mapping|tonemapping/过曝细节/高光压缩/保留亮部|把高动态范围的亮度压到显示器能表现的范围。|映射曲线决定高光是突然截白，还是逐渐变亮并保留层次。它与调整曝光配合使用，输入已经截断时无法恢复原始细节。|让亮云的边缘从整片纯白过渡到能看出多层亮度。|高光压缩|Volume · Tonemapping|Post Process · Film|Environment · Tonemap
+whitebalance|白平衡|White Balance|白色偏黄/校正偏色/白色偏蓝/消除色偏|让带有环境色的白色物体看起来更接近中性。|通过调整颜色通道补偿光源偏色。改变它会影响整个画面，在混合光源下不一定能让所有区域同时中性。|逐渐抵消山谷的橘色偏色，让白云恢复中性。|偏色补偿|Volume · White Balance|Color Grading · White Balance|Adjustments / Shader
+chroma|色差|Chromatic Aberration|色散/彩色重影/红蓝分离/边缘彩边/红绿蓝分离|让红绿蓝通道在边缘稍微错位。|模拟不同波长成像位置的差异。用不同偏移采样颜色，通常越到边缘越强，过度使用会使文字难读。|让画面两侧的白色线条出现红蓝彩边，中心保持重合。|通道偏移|Volume · Chromatic Aberration|Post Process · Chromatic Aberration|Screen Texture Shader
+grain|胶片颗粒|Film Grain|噪点/胶片感/颗粒感/老电影颗粒|给画面加一层细小亮度变化。|在画面上叠加变化的噪声以模拟胶片质感。颗粒过大或变化过快容易闪烁，也会增加视频压缩难度。|在山谷的平坦天空添加轻微颗粒。|颗粒强度|Volume · Film Grain|Film Grain|CanvasItem Shader · Noise
+lens|镜头光斑|Lens Flare|镜头眩光/镜头炫光/光斑串/对着太阳有光圈|让亮光在镜头里形成一串反射光斑。|真实镜片会产生内部反射，游戏常沿光源到屏幕中心的连线布置亮斑。应考虑遮挡，避免光源藏起来后仍穿墙可见。|移动太阳，让多个彩色光斑沿经过画面中心的直线移动。|鬼影亮度|Lens Flare (SRP)|Lens Flare|Screen Shader + Visibility
+barrel|桶形畸变|Barrel Distortion|鱼眼/猫眼效果/画面鼓起/直线弯曲|让画面像隔着凸起的镜片。|根据离中心的距离重新映射采样坐标，边缘的直线会向外弯曲。普通透视广角仍会把直线投成直线。|从规整网格过渡到鱼眼般的弧形网格。|径向畸变|Lens Distortion|Post Process Material|Screen Texture UV
+ortho|正交投影|Orthographic Projection|正交相机/等距视角/远近一样大/没有透视|让同样大小的物体不随距离缩小。|平行投影保留平行线，适合地图和建造视图。相机远近通常不决定画面缩放，需要调整正交范围。|逐渐去掉纵深缩放，使远处石柱和近处一样高。|正交混合示意|Camera · Orthographic|Projection Mode · Orthographic|Camera3D · Orthogonal
+clipplane|裁剪面|Clipping Plane|近裁面/远裁面/镜头切掉/靠太近消失/远处突然消失|规定相机前方哪一段距离会被绘制。|近面以前和远面以后的几何会被裁去。过小的近面可能影响深度精度，具体与深度缓冲约定有关。|把近面往前推，让最近的石柱依次消失。|近裁剪距离|Camera · Clipping Planes|Near Clip Plane|Camera3D · near / far
+follow|相机阻尼|Camera Damping|镜头跟随/镜头慢半拍/跟随延迟/镜头缓缓跟上/相机滞后/镜头跟着|让镜头平滑追上目标，过滤细小抖动。|每次更新只消除一部分误差，按时间步计算可减轻帧率差异。阻尼过强时角色急转会跑出画面。|让青色相机中心略晚于金色角色到达拐点。|跟随时间|Cinemachine · Damping|Spring Arm · Camera Lag|Camera2D · Position Smoothing
+deadzone|镜头死区|Camera Dead Zone|画面中间不动/走到边缘才滚动/镜头死区/安全框跟随|角色在框内小幅移动时，镜头保持不动。|当目标越过框边，镜头才补足越界距离。死区决定何时开始跟随，阻尼决定开始之后跟得有多快。|扩大中央框，让角色走更远才带动镜头。|死区宽度|Cinemachine · Dead Zone|Camera Blueprint · Bounds|Camera2D · Drag Margins
+lead|镜头前瞻|Camera Lookahead|镜头提前/前方多看一点/看得更远/镜头偏向前方|在运动方向上给角色预留更多视野。|根据速度或朝向偏移取景中心。速度变化最好先平滑，避免左右急转时相机猛跳。|给向右移动的小球留出更大的前方空间。|前瞻距离|Cinemachine · Lookahead|Spring Arm · Target Offset|Camera2D · offset + velocity
+dolly|推拉变焦|Dolly Zoom|希区柯克变焦/滑动变焦/背景拉伸/主体大小不变|主体大小保持稳定，背景却像在拉伸。|让相机移动时反向调整焦距，保持主体投影大小。前后景与相机的距离比例改变，空间压缩感就会变化。|固定近处水晶在取景框中的高度，让后面的山逐渐变大。|机位与焦距联动|Camera Transform + Focal Length|Cine Camera + Sequencer|Camera3D + FOV
+aa|抗锯齿|Anti-Aliasing|反锯齿/边缘锯齿/狗牙/抗锯齿/锯齿感|减轻斜线和轮廓上的阶梯感。|可以多次采样像素覆盖率，也可以在后期或跨帧重建边缘。这里演示覆盖率，时间抗锯齿另有运动拖影风险。|逐步增加斜线的子像素采样，观察边缘如何变平滑。|子像素采样|MSAA / FXAA / TAA|Anti-Aliasing Method|Viewport · MSAA
+# 骨骼与动画
+retarget|动画重定向|Animation Retargeting|动作复用/动作迁移/共用动作/不同身高同一动作/动作重定向|让体型不同的角色复用同一段动作。|把源骨架的关节映射到目标骨架，再依据参考姿势和比例转移动作。只复制旋转时手脚落点容易偏移，需要额外校正。|把同样的抬手角度传给长臂模型，比较两只手的最终位置。|目标骨长|Humanoid Avatar|IK Retargeter|BoneMap + SkeletonProfile
+pole|弯曲方向提示|Pole Vector|肘部翻转/膝盖朝向/膝盖反折/肘部朝向/极向量|指定 IK 的肘或膝往哪一侧弯。|固定肩膀和手腕仍能绕两者连线旋转手肘。提示点用于选择弯曲平面，接近共线时可能突然翻转。|保持两个端点固定，观察肘部绕肩腕轴转动的正面投影。|弯曲平面|Two Bone IK · Hint|Joint Target Location|SkeletonModifier3D · 自定义约束
+limit|关节限位|Joint Limits|限制角度/关节不能反折/手臂扭过头/关节角度限制|限制一节骨头允许旋转的范围。|常在局部坐标中区分摆动和扭转角。达到极限后末端可能够不到目标，不能同时假设目标必达。|逐步放宽手肘角度上限，比较实际前臂与金色目标。|最大弯曲角|Configurable Joint · Limits|Control Rig · Limits|Generic6DOFJoint3D
+additive|叠加动画|Additive Animation|叠加动作/呼吸起伏/边走边呼吸/叠加呼吸|在已有动作上再加一层姿势变化。|先计算相对参考姿势的增量，再按权重叠加到基础动作。参考姿势不一致可能引起关节偏转。|保留身体摆动，逐渐增加肩膀呼吸起伏。|增量权重|Animator Layer · Additive|Apply Additive|AnimationNodeAdd2
+mask|骨骼遮罩|Bone Mask|上半身动画/上下半身分开/边跑边挥手/局部动作/骨骼蒙版|只让选中的骨骼受某层动作影响。|按骨骼选择或加权混合动画通道。上半身可以做招手动作，下半身继续走路。脊柱交界处要检查姿态是否断开。|让高亮范围从手臂扩大到躯干，腿继续迈步。|遮罩范围|Avatar Mask|Layered Blend per Bone|AnimationTree · Filter
+event|动画事件|Animation Event|动画通知/脚落地响/脚步同步/动作触发音效/落脚播放|在动画播放到某一时刻时触发逻辑。|把标记放在脚底接地等关键时刻，由播放器发出回调。循环、跳帧和多层混合都可能影响触发次数，需要检查重复播放。|移动黄色事件点，让声音提示圈与脚落地的时刻重合。|触发时刻|Animation Event|Anim Notify|Call Method Track
+crossfade|动作交叉淡化|Animation Crossfade|动作硬切/动作平滑切换/动画淡入/过渡时间|在一段时间内让旧动作退出，新动作接管。|两个片段同时采样，一个权重下降，另一个上升。时间过长时输入显得迟钝，过短时姿势会跳变。|让手臂从下垂过渡到抬起，观察混合时间带来的差别。|过渡时长|Animator.CrossFade|State Transition · Duration|AnimationPlayer · blend
+sync|步态相位同步|Gait Phase Sync|脚步错位/步频同步/左右脚错乱/走跑同步|让走和跑在混合时用同一只脚着地。|把关键接触点标为相同相位，再对不同长度的循环重映射时间。相位对齐后仍需匹配移动速度和步幅。|让两条腿的脚尖从错开半拍变成同时落地。|相位校正|Animator · Cycle Offset|Sync Groups / Sync Markers|BlendSpace · Sync + 时序控制
+anticipation|预备动作|Anticipation|起跳前下蹲/动作前摇/蓄力动作/起跳蓄力/动作预备|在主要动作之前先做一个准备姿势。|轻微反方向运动给观众时间预判，也让后续动作更有力量感。若准备阶段阻塞操作，需要与输入响应一起测试。|起跳前先压低重心，再伸展双腿。|下蹲深度|Animation Clip · Keys|Animation Sequence|AnimationPlayer
+overlap|跟随动作|Follow Through|惯性摆动/头发跟着晃/尾巴摆动/衣摆惯性/动作余韵|主体停下后，柔软部位继续运动一小段。|末端具有惯性和阻尼，会滞后于根部，必要时再加约束。依次延迟的关键帧也能模拟这种层次。|让尾巴越靠近末端越晚改变方向。|末端延迟|Animation Rigging · Damped Transform|AnimDynamics|SpringBoneSimulator3D
+ragdoll|布娃娃物理|Ragdoll|布娃娃系统/身体软倒/物理倒地/瘫倒|用关节相连的物理刚体接管骨架。|给主要骨段配置碰撞形状、质量和关节限制，受重力与接触影响。图中只示意动画姿势向松弛姿势过渡，实际需要物理解算。|让直立姿势逐渐交给松弛的关节，观察各段朝向。|物理混合权重|Ragdoll Wizard|Physics Asset · Simulate Physics|PhysicalBoneSimulator3D
+socket|挂点|Socket|装备跟手/帽子跟头/挂在手上/手持道具/道具跟随|给骨骼附加一个随动作移动的局部坐标系。|道具绑定在挂点下，继承骨骼变换，再叠加相对偏移。道具原点或轴向不一致时，应校正局部变换。|让发光小灯跟着手腕移动，调整灯柄相对手的位置。|局部偏移|Bone Transform + Child|Skeletal Mesh Socket|BoneAttachment3D
+lookat|注视约束|Look At Constraint|眼神跟随/头看向/转头看/视线跟着/看着玩家|让头部或眼睛朝向指定目标。|将骨骼的前向轴对准目标方向，再限制最大偏转并按权重混合。模型的局部正前方设置错误会让头看向侧面。|目标上下移动时，逐渐增加头部跟看的幅度。|注视权重|Multi-Aim Constraint|AnimGraph · Look At|LookAtModifier3D
+footlock|锁脚|Foot Locking|脚钉住/脚底固定/支撑脚滑/脚掌滑动/锁足|在脚掌支撑身体时暂时固定它的世界位置。|接地时保存目标点，支撑期间用 IK 维持落点，抬脚前平滑释放。锁定太久会把腿拉到过伸。|让髋部横移，比较支撑脚在有无锁定时的位移。|锁定权重|Animation Rigging + 接地状态|Foot Placement / Control Rig|SkeletonModifier3D + 接地状态
+# 特效与反馈
+burst|粒子爆发|Particle Burst|瞬间喷出/一下炸开/一次喷出/爆发粒子|在指定时刻一次生成一批粒子。|与每秒持续发射不同，一次爆发会把开销集中到某一帧。大量粒子同帧出生时可随机化寿命，避免一起消失。|一次向四周放出光点，改变同一批的数量。|单次数量|Emission · Bursts|Spawn Burst Instantaneous|Particles · One Shot + Explosiveness
+lifetime|粒子寿命|Particle Lifetime|粒子活多久/火星消失/存活时间/粒子存留|一颗粒子从出生到回收的时间。|速度固定时，寿命越长，粒子飞得越远。稳定发射下，存活量约为每秒生成量乘平均寿命，受容量上限限制。|固定喷射速度，延长寿命使火星能飞得更远。|寿命|Start Lifetime|Initialize Particle · Lifetime|GPUParticles3D · Lifetime
+cone|锥形发射|Cone Emission|扇形喷射/喷泉角度/喷射范围/向上喷发|把初速度分布在一个方向锥内。|锥口越宽，粒子飞行方向越分散。方向分布和出生位置是两个参数，想从整个圆盘喷出还需要调整发射面。|从细直水柱逐渐展开成扇形喷泉。|发射角|Shape · Cone|Add Velocity in Cone|ParticleProcessMaterial · Spread
+turbulence|湍流|Turbulence|烟雾翻滚/风吹乱/乱流/风中飘动|让附近粒子受到连续变化的局部扰动。|从随空间和时间变化的向量场采样速度或力。比每帧独立随机抖动更容易形成连贯的卷曲，也会增加采样开销。|让直线上升的烟点逐渐形成弯曲的涡。|扰动强度|Particle System · Noise|Curl Noise Force|ParticleProcessMaterial · Turbulence
+attractor|粒子吸引器|Particle Attractor|吸入中心/吸向角色/汇聚光点/吸到一起/粒子聚拢|让粒子的运动趋向一个目标。|按到目标的方向施加作用力，或按进度直接收拢位置。力太强又缺乏阻尼时，粒子会越过目标来回振荡。|把散落的星点吸向中间的宝石。|聚拢程度|Particle System Force Field|Point Attraction Force|GPUParticlesAttractor3D
+flipbook|序列帧贴图|Flipbook|序列帧动画/图集动画/逐格播放/精灵表|按时间在一张图集里依次显示不同小格。|用帧序号计算 UV 偏移来切换图案，常用于烟雾和水花。相邻格需要留边，避免过滤时串色。|改变播放速度，比较右边的图案与左侧高亮帧。|播放速度|Texture Sheet Animation|SubUV Animation|AnimatedSprite2D / Particles Anim
+billboard|公告板|Billboard|永远面向镜头/总是朝向相机/纸片树/面向摄像机|让一张平面始终或部分朝向相机。|按相机方向重建平面朝向，可以锁定竖轴。适合小型特效和远景，多个角度观察时会缺少真实厚度。|旋转观察方向，比较固定平面和面向镜头的平面。|观察角度|Billboard Renderer / Shader|Billboard Component|Material · Billboard Mode
+shockwave|冲击波|Shockwave|扩散波纹/圆环扩散/向外扩散/震荡波/水波扩散|从接触点向外传播一圈短暂变化。|按像素到中心的距离定义环带，让半径随时间增加，可叠加亮度或扭曲背景。视觉范围与逻辑判定需要分别设置。|让落点扩出一圈逐渐变淡的蓝光。|环带厚度|Shader Graph · Distance|Material · Radial Gradient|CanvasItem · distance
+afterimage|姿态残像|Afterimage|分身残影/多个分身/重重身影/人物残像/残像|在旧位置短暂保留物体的轮廓或姿势。|按间隔记录变换和姿态，逐个淡出。拖尾保留轨迹带，残像保留离散形状，带骨骼的网格快照更耗内存。|移动水晶，身后保留逐渐变淡的完整副本。|副本数量|SkinnedMeshRenderer.BakeMesh|Pose Snapshot / Mesh Copies|MeshInstance3D 快照
+impact|冲击帧|Impact Frame|冲击帧/黑白闪帧/反色一帧/高对比闪帧|在动作关键瞬间插入风格化的短画面。|通过高反差、剪影或线条强调冲击，不一定需要暂停时间。高频闪烁会带来不适，示意图仅手动调节。|把接触瞬间的水晶轮廓逐渐变成高对比剪影。|剪影对比|Full Screen Pass|Post Process Material|CanvasLayer + Shader
+# 物理与交互
+impulse|瞬时冲量|Impulse|瞬间推力/弹飞出去/击退/被撞飞/推一下|一次性改变物体的动量。|忽略其他作用时，速度变化等于冲量除以质量。同一冲量作用在更重的物体上，速度改变量更小。|给轻球和重球相同冲量，比较它们在同一时刻走了多远。|冲量大小|ForceMode.Impulse|Add Impulse|apply_central_impulse
+drag|线性阻尼|Linear Damping|空气阻力/水中阻力/速度衰减/空中减速|让物体在没有接触时也逐渐减速。|常按速度施加反向作用或直接衰减速度。阻尼影响自由运动，接触摩擦只在表面接触时出现。|让小球在空中滑行，提高阻尼缩短滑行距离。|阻尼系数|Rigidbody · Linear Damping|Linear Damping|RigidBody3D · linear_damp
+spring|弹簧约束|Spring Constraint|弹簧/来回晃动/弹性连接/橡皮筋|把偏离目标位置的物体拉回去。|简化弹簧的恢复力与偏移量成比例，阻尼会消耗振动能量。刚度相对时间步过大时数值模拟可能不稳定。|固定左端，改变阻尼让小球从反复振荡变成平稳停下。|振动阻尼|Spring Joint|Physics Constraint · Drive|DampedSpringJoint2D
+hinge|铰链关节|Hinge Joint|铰链/门轴/围绕轴转/摆锤|限制物体绕一条轴旋转。|关节锚点固定连接位置，角度限制规定活动范围，还可用马达驱动。轴放错会使门绕中心打转。|固定门的一侧，观察门板绕边缘能打开多大角度。|开启角|Hinge Joint|Physics Constraint · Angular Limits|HingeJoint3D
+ccd|连续碰撞检测|Continuous Collision Detection|CCD/高速穿透/速度快穿墙/穿过薄墙/隧穿|检查物体在两帧之间扫过的路径。|离散检测可能只看到障碍两侧的位置。连续检测可估计首次接触时刻，成本更高且受形状和引擎模式限制。|放大每步位移，对比离散采样与连续扫掠能否发现薄墙。|每步位移|Collision Detection Mode|Use CCD|RigidBody3D · continuous_cd
+layers|碰撞层|Collision Layers|碰撞过滤/互相穿过/只碰地面/碰撞通道|按对象所属的组筛选接触或查询。|对象先声明自己属于哪些层，再用矩阵、掩码或响应表决定检测谁。射线查询可能另有过滤设置。|切换允许检测的层，让路径只在同色障碍处停止。|选中层|Layer Collision Matrix|Collision Channels|Collision Layer / Mask
+sweep|形状扫掠|Shape Cast|球形检测/球体投射/胶囊检测/有宽度的射线|沿一条路径移动有体积的形状来检测碰撞。|中心射线可以穿过窄缝，但角色有宽度。扫掠能找出首次接触位置，起点已经重叠时需检查具体接口的处理方式。|逐渐增大球半径，观察球什么时候绕不过狭窄的缺口。|检测半径|Physics.SphereCast|Sphere Trace|ShapeCast3D
+slope|最大爬坡角|Slope Limit|爬坡限制/坡太陡/上不去坡/斜坡滑下|规定角色能把多陡的斜面当作地面。|比较地面法线与向上方向的夹角，超过阈值后按墙或滑坡处理。拒绝攀爬和主动下滑是两套行为。|固定斜坡，抬高允许角度直到斜面变成绿色。|允许坡角|CharacterController · Slope Limit|Walkable Floor Angle|CharacterBody3D · floor_max_angle
+step|台阶高度|Step Offset|小台阶卡住/自动跨过/过门槛/迈过台阶|让角色跨过矮障碍而无需跳跃。|控制器检查向上、向前和落脚空间，限制能跨越的高差。数值过大会让角色突然爬上不该上的高台。|提高可跨高度，让角色从撞上门槛变为顺利通过。|最大跨高|CharacterController · Step Offset|Max Step Height|CharacterBody3D + 自定义检测
+jump|可变跳高|Variable Jump Height|长按跳得高/短按小跳/大跳小跳/按多久跳多高|用按键持续时间控制跳跃高度。|松开时提前削减上升速度，或在按住期间降低上升重力。需要限制最长时间，保证关卡有明确的最大可达高度。|保持起跳初速不变，延迟松键让轨迹更高。|按住时长|Input Action + Velocity|Character · Jump Max Hold Time|CharacterBody2D · velocity
+# 场景与逻辑
+instance|GPU 实例化|GPU Instancing|批量渲染/几千棵树/大量相同模型/实例绘制|用较少的绘制命令画出许多相似物体。|共享网格和材质，把位置等差异作为每个实例的数据传入。过大的批次会影响精细剔除，减少命令也不会减少所有像素开销。|保持树木数量不变，把更多树并入同一次绘制。|每批数量|GPU Instancing|Instanced Static Mesh|MultiMeshInstance3D
+draw|绘制调用|Draw Call|Drawcall/绘制批次/渲染批次/绘制次数|一条要求图形接口绘制一组几何的命令。|一个物体可能因多材质或多遍渲染产生多次调用。合批可以减少提交成本，实际瓶颈仍需结合 CPU 与 GPU 时间判断。|让每种颜色代表一次独立提交，增加材质分组看命令数。|分组数量|Frame Debugger|Stat RHI|Rendering · Draw Calls
+overdraw|过度绘制|Overdraw|重复绘制/透明层太多/像素重复渲染/特效掉帧|同一个像素在一帧里被反复绘制。|多层透明特效容易让同一区域重复着色和混合。缩小空白区域或减少重叠层有时比减少物体数量更有效。|叠加半透明圆片，亮处表示覆盖次数多。|叠加层数|Scene View · Overdraw|Shader Complexity|Debug Draw · Overdraw
+occlusion|遮挡剔除|Occlusion Culling|墙后不渲染/被挡住不画/遮挡裁剪|跳过视野内被前方物体完全挡住的对象。|根据深度或预计算可见性判断是否值得绘制。细小或移动的遮挡物效果有限，保守判断通常宁可多画一点。|改变墙的宽度，俯视图中暗区内的点被遮挡。|墙体宽度|Occlusion Culling|Occlusion Queries|OccluderInstance3D
+stream|场景流送|Level Streaming|分块加载/无缝加载/地图流送/边走边加载/大地图加载|玩家接近时载入下一片区域，离开后卸载远处资源。|根据位置和预算决定哪些分块常驻，提前预取能减少等待。过小的范围会在快速移动时露出空白。|沿地图移动玩家，扩大周围常驻的分块范围。|加载半径|Additive Scenes / Addressables|World Partition|ResourceLoader · Threaded Loading
+budget|帧时间预算|Frame Time Budget|帧耗时/每帧时间/帧预算/稳不住60帧/帧率不稳|每帧在目标刷新速度下可使用的时间。|目标为每秒六十帧时，每帧间隔约为十六点七毫秒。平均帧率可能掩盖慢帧，分析时要分开检查处理器和显卡。|以虚线为目标，逐渐增加单帧耗时，让超时的柱子变红。|模拟负载|Profiler · Timeline|Unreal Insights|Debugger · Profiler
+tick|固定时间步|Fixed Timestep|物理步长/物理帧/固定更新/固定帧率更新|让模拟按固定的时间间隔前进。|一次画面刷新可能包含零个或多个模拟步。缩短间隔可提高时间分辨率，同时增加计算次数，渲染端还可插值。|固定一秒时长，把下排物理更新标记排得更密。|模拟频率|Time.fixedDeltaTime|Physics Sub-Stepping / Fixed Tick|Physics Ticks Per Second
+patrol|路径点巡逻|Waypoint Patrol|来回巡逻/沿路线走/沿路径巡逻/按点走|让对象依次前往一组预设位置。|到达判定常用距离阈值，太小时可能在点附近来回调整。路径点指定目的地，绕开障碍仍需额外寻路。|移动中间路径点，让巡逻路线绕出更大的弧度。|路径偏移|Transform Waypoints|Target Point + AI Move To|Path2D + PathFollow2D
+vision|视野检测|Field of View Check|视线范围/发现范围/警戒扇形/敌人看见/视野锥|按距离和夹角筛选角色能发现的目标。|先判断距离和方向，再测试中间是否有障碍。只做角度检测会穿墙发现目标，识别反应时间通常另设。|扩大观察扇形，比较哪些目标落在可见范围内。|观察夹角|Vector3.Dot + Raycast|AI Perception · Sight|Vector3.dot + RayCast3D
+steer|局部避障|Steering Avoidance|人群绕开/互相避让/不要挤在一起/群体避障|在沿路径移动时临时调整方向或速度。|利用附近对象的位置和速度预测短时冲突。它能缓解拥挤，却不保证找到绕过整堵长墙的路线。|让两组相向的小球提前向两侧分开。|避让距离|NavMeshAgent · Avoidance|RVO / Detour Crowd|NavigationAgent3D · Avoidance
+# 界面与音频
+anchor|界面锚点|UI Anchors|屏幕右上角/固定在角落/界面锚点/分辨率适配|用父区域的相对位置确定控件参考点。|控件以参考点为基准加上边距。锚点可固定或拉伸，最终位置还会受轴心和布局容器影响。|改变窗口宽度，让右上角按钮保持固定边距。|窗口宽度|RectTransform · Anchors|UMG · Anchors|Control · Anchors
+nine|九宫格缩放|Nine Slice|九切片/九宫格拉伸/圆角不变形/边框拉伸|缩放面板时保留四角的形状。|把图拆成四角、四边和中心。角不缩放，边只沿一个方向伸展，中心填充剩余区域。尺寸过小时仍可能挤压。|拉宽对话框，观察角上的装饰保持原来的大小。|面板宽度|Image · Sliced|Slate Brush · Box|NinePatchRect
+safe|屏幕安全区|Safe Area|刘海屏/挖孔屏/安全边距/避开刘海|把重要按钮放在不会被缺口或系统栏挡住的区域。|读取设备报告的可用矩形并转换成界面坐标。旋转或分屏时要重新计算，背景仍可延伸到全屏。|增加顶部避让高度，让文字离开屏幕缺口。|顶部留白|Screen.safeArea|UMG · Safe Zone|DisplayServer.get_display_safe_area
+progress|进度条|Progress Bar|血条/蓝条/加载条/能量条|把当前数值占范围的比例画成填充长度。|先根据最小和最大值归一化，再限制到有效区间。数值变化与视觉缓动应分开，范围为零时要单独处理。|改变当前能量，让填充宽度和百分比同时变化。|当前能量|UI Image · Fill Amount|UMG · Progress Bar|ProgressBar
+tooltip|悬停提示|Tooltip|鼠标放上去/悬浮提示/悬停说明/长按提示|指向某个对象时显示一小段补充信息。|提示通常跟随目标或指针，并在靠近屏幕边缘时翻转。键盘焦点和触屏长按也应能访问重要内容。|把指针移向右边，让提示框自动换到左侧。|指针横坐标|UI Toolkit · tooltip / 自定义面板|UMG · Tool Tip|Control · tooltip_text
+reverb|混响|Reverb|空旷回声/山洞里的声音/大厅回响/声音拖得长|许多密集反射让原声结束后仍有尾音。|衰减时间决定尾音持续多久，早期反射会影响空间尺度感。图示显示逐渐变弱的密集反射包络，不播放音频。|拉长房间尾音，看看声能衰减到接近零需要多久。|混响时长|Audio Reverb Zone|Submix Reverb|AudioEffectReverb
+echo|回声|Echo|延迟重复/重复几遍/一声一声/山谷回音|原声之后出现能单独听清的重复声。|将声音延迟一段时间后重新混入，反馈控制后续重复的强度。与密集混响相比，可以数出重复次数。图中每一簇代表一次声音。|增加原声与重复声之间的间隔。|延迟时长|Audio Echo Filter|Submix Delay|AudioEffectDelay
+doppler|多普勒效应|Doppler Effect|经过时音调/靠近音调变高/车辆呼啸而过/多普勒|接近时听到的音调升高，远离时降低。|声源与听者沿连线的相对运动会改变接收频率。波前在运动方向更密集，这与单纯改变音量有区别。|提高声源向右的速度，观察右侧波峰的间距。|声源速度|Audio Source · Doppler Level|Doppler Sound Node|AudioStreamPlayer3D · Doppler
+duck|音量闪避|Audio Ducking|自动压低音乐/说话时音乐变小/对白压低/音乐让位|对白响起时暂时降低背景音乐。|以一个声道的电平或事件控制另一声道增益。起效和释放太快会产生抽吸感，太慢则可能盖住对白开头。|让上方对白出现时，下方背景声的音量包络下降。|压低幅度|Audio Mixer · Duck Volume|Submix Dynamics Processor|AudioEffectCompressor · Sidechain
+lowpass|低通滤波|Low Pass Filter|隔墙的声音/水下声音/声音发闷/高频削弱/低通滤波器|让低频通过，把高频逐渐压低。|截止频率越低，保留的高频越少。常用于表现隔墙或潜水，距离音量衰减与频率变化应单独控制。图中从左到右频率升高。|降低截止频率，观察右侧高频柱逐步下降。|截止频率|Audio Low Pass Filter|Low Pass Filter Frequency|AudioEffectLowPassFilter
 `.trim();
 let category;
 const terms = [];

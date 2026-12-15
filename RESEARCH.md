@@ -31,4 +31,10 @@
 - [Godot 物理入门](https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html)、[Unreal Niagara 带状特效](https://dev.epicgames.com/documentation/unreal-engine/create-a-ribbon-effect-in-niagara?application_version=4.27)。
 - [MDN 语音识别接口](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)说明了浏览器支持和远端识别的限制。
 
+## v0.2 扩充资料
+
+- [Unreal 自动曝光和视觉适应](https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-eye-adaptation?application_version=4.27) 与 [Godot CameraAttributes](https://docs.godotengine.org/en/stable/classes/class_cameraattributes.html)。
+- [Unreal 材质属性](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-material-properties) 和 [Godot StandardMaterial3D](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html)。
+- [Godot MultiMesh](https://docs.godotengine.org/en/stable/tutorials/performance/using_multimesh.html) 和 [Unity 音源属性](https://docs.unity3d.com/jp/current/Manual/AudioSource-reference.html)。
+
 以上来源用于核对概念及寻找检索起点。本站的中文释义、示例、程序绘图和识别规则独立编写，未复制其他项目的动画或词库。

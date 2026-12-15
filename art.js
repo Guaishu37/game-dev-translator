@@ -247,6 +247,7 @@ function studio(canvas, width = 480, height = 260) {
   };
 }
 function demo(canvas, id, t, p) {
+  if (extraIds.has(id)) return diagram(canvas, id, t, p);
   const {
     c,
     grad,

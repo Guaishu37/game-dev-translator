@@ -10,6 +10,7 @@
     <title>译游 · 游戏开发术语图鉴</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="compare.css?v=2" />
   </head>
   <body>
     <header>
@@ -21,7 +22,7 @@
           <a href="#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
           ><a href="#translate" id="translateLink" data-icon="wand"
             >黑话翻译器</a
-          >
+          ><a href="lab.html" data-icon="cube">三维实验室</a>
         </nav>
         <a id="savedLink" href="#saved" data-icon="save"
           >我的收藏 <small id="count"></small
@@ -78,8 +79,10 @@
         </div>
         <div id="examples">
           试试这些 <button>林间光束</button><button>上下楼梯</button
-          ><button>冲刺反馈</button><button>霓虹灯牌</button>
+          ><button>冲刺反馈</button><button>霓虹灯牌</button
+          ><button>走出暗室</button><button>打击感</button>
         </div>
+        <div id="clarify"></div>
         <div id="results" aria-live="polite"></div>
       </section>
       <section id="library">
@@ -101,10 +104,12 @@
     </main>
     <dialog id="modal" aria-labelledby="title"></dialog>
     <div role="status" id="toast"></div>
-    <script src="terms.js"></script>
-    <script src="translate.js"></script>
-    <script src="art.js"></script>
+    <script src="terms.js?v=2"></script>
+    <script src="translate.js?v=2"></script>
+    <script src="art.js?v=2"></script>
     <script src="models.js"></script>
-    <script src="app.js"></script>
+    <script src="diagrams.js?v=2"></script>
+    <script src="compare.js?v=2"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

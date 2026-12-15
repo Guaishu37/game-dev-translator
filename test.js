@@ -24,6 +24,19 @@ for (const t of terms) {
 }
 const cases = [
   [
+    "从室内走到室外，画面先白一下再慢慢看清，阳光穿过树叶，空气中飘着灰尘。",
+    ["exposure", "volume", "particle"],
+  ],
+  ["脚不要穿地，关节不要反折", ["ik", "limit"]],
+  ["角色冲刺时身后留下多个分身残影，镜头要慢半拍", ["afterimage", "follow"]],
+  ["说话时音乐变小，进入山洞要有混响", ["duck", "reverb"]],
+  ["打击感更强一点", []],
+  ["不要震屏只要拖尾", ["!shake", "trail"]],
+  ["Cone Emission", ["cone"]],
+  ["远处的山逐渐发白", ["fog"]],
+  ["长按跳得高", ["jump"]],
+  ["希望能看到车漆的拉丝金属效果", ["coat", "aniso"]],
+  [
     "灯牌自己亮，周围有一圈光，还要照亮旁边的墙。",
     ["emission", "bloom", "point"],
   ],

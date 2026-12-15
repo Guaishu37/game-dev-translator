@@ -12,7 +12,8 @@ with sync_playwright() as playwright:
     page.goto(Path('index.html').resolve().as_uri())
     cards = page.locator('.card')
     print(cards.count(), errors)
-    assert cards.count() == 56 and not errors
+    assert cards.count() == 150 and not errors
+    page.wait_for_function("document.querySelector(\'.thumb canvas\').getContext(\'2d\').getImageData(2,2,1,1).data[3] > 0")
     page.screenshot(path='preview.png')
     animated = page.evaluate("""() => {
         const canvas = document.createElement('canvas');
@@ -34,7 +35,23 @@ with sync_playwright() as playwright:
     print('Animated demos:',animated)
     page.locator('.card a').first.click()
     page.screenshot(path='test-detail.png')
-    for i in range(56):
+    assert page.evaluate("terms.every(t=>related(t).length>0 && related(t).every(Boolean))")
+    page.locator('#compare').click()
+    page.locator('#divider').press('ArrowLeft')
+    assert page.locator('#divider').input_value()=='49'
+    page.locator('#pin').click()
+    page.locator('#strength').press('Home')
+    assert '86%' in page.locator('#aLabel').inner_text()
+    page.locator('#speed').select_option(value='.25')
+    page.locator('#step').click()
+    page.locator('#reset').click()
+    assert page.locator('#strength').input_value()=='86'
+    page.locator('.related a').first.click()
+    assert page.locator('#title').inner_text()=='自发光'
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog',state='hidden')
+    page.locator('.card a').first.click()
+    for i in range(150):
         assert page.locator('dialog').is_visible()
         slider = page.locator('#strength')
         slider.press('End')
@@ -67,6 +84,15 @@ with sync_playwright() as playwright:
     page.locator('#copyBrief').click()
     page.get_by_text('已复制',exact=True).wait_for(timeout=3000)
     page.screenshot(path='test-translate.png',full_page=True)
+    page.locator('#brief').fill("手动调整的内容")
+    page.locator('#engine').select_option(label='Godot')
+    assert page.locator('#manual').input_value()=="手动调整的内容"
+    page.locator('#wish').fill('打击感')
+    page.locator('#clarify button[data-id="shake"]').click()
+    assert '镜头震动' in page.locator('#brief').input_value()
+    with page.expect_download(timeout=3000) as dl:
+        page.locator('#export').click()
+    assert '镜头震动' in dl.value.path().read_text(encoding='utf8')
     page.locator('#atlasLink').click()
     page.locator('#query').fill('')
     page.set_viewport_size({'width':390, 'height':844})
