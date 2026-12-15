@@ -35,11 +35,11 @@ dbx status --cwd .\gamelex-doubao --json
 
 ## 游戏编辑器
 
-[下载 Unity 和虚幻编辑器工具](https://guaishu37.github.io/game-dev-translator/gamelex-editors.zip) · [查看预览版说明](https://github.com/Guaishu37/game-dev-translator/blob/main/EDITORS.md)
+[下载 Unity 和虚幻编辑器工具](https://guaishu37.github.io/game-dev-translator/gamelex-editors.zip) · [查看预览版说明](https://github.com/Guaishu37/game-dev-translator/blob/main/docs/EDITORS.md)
 
 ## DeepSeek Harness 桌面端
 
-1. 解压到长期保留的目录。打开「插件」，点击「添加插件」旁的箭头，选择「安装第三方插件」，输入含有 `package.json` 和 `cordis.patch.yml` 的文件夹绝对路径，安装后点击「立即启用」。也可使用完整的仓库目录。
+1. 解压到长期保留的目录。打开「插件」，点击「添加插件」旁的箭头，选择「安装第三方插件」，输入含有 `package.json` 和 `cordis.patch.yml` 的文件夹绝对路径，安装后点击「立即启用」。
 2. 查看「译游 · 游戏开发术语图鉴」是否已启用。新建一个可调用工具的对话，试着发送下面的提示词。
 
 > 请用 gamelex_translate 把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语。用 gamelex_lookup 解释拖尾，附上演示链接。
@@ -60,10 +60,10 @@ node mcp.cjs --config
 
 ## 网站与应用
 
-浏览器按顺序用普通 script 加载同目录的 `terms.js`、`translate.js`、`gamelex.js`，调用全局 GameLex。Node.js 可直接引入 CommonJS 接口。
+浏览器按顺序用普通 script 加载 `core/terms.js`、`core/translate.js`、`core/gamelex.js`（或在解压后的插件目录加载同目录对应文件），调用全局 GameLex。Node.js 可直接引入 CommonJS 接口。
 
 ```js
-const api = require("./gamelex.js");
+const api = require("./core/gamelex.js");
 const result = api.describe("背景虚一点，镜头不要抖", "Unity");
 console.log(result.include, result.exclude);
 console.log(api.lookup("IK").matches[0].demo);

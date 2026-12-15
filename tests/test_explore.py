@@ -4,6 +4,11 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "dist/site" if (ROOT / "dist/site/index.html").is_file() else ROOT / "web"
+SHOTS = ROOT / "dist/screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
     p = browser.new_page(viewport={'width':1360, 'height':880}, reduced_motion='reduce')
@@ -11,7 +16,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(8000)
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('request', lambda r: requests.append(r.url) if r.url.startswith('http') else None)
-    p.goto(Path('index.html').resolve().as_uri())
+    p.goto((SITE / 'index.html').resolve().as_uri())
     el = p.locator
     for id in ('bloom','trail','fog'):
         el(f'.world a[href="#term/{id}"]').click()
@@ -20,7 +25,7 @@ with sync_playwright() as pw:
         p.wait_for_selector('dialog', state='hidden')
     el('.fieldLink').click()
     el('#playField').wait_for()
-    p.screenshot(path="test-field.png")
+    p.screenshot(path=str(SHOTS / "test-field.png"))
     p.keyboard.press('Space')
     p.wait_for_timeout(640)
     p.keyboard.press('Space')
@@ -73,7 +78,7 @@ with sync_playwright() as pw:
     assert '保留我的修改' in prompt()
     el('#copyCode').click()
     el('#visionLink').click()
-    el('#file').set_input_files('preview.png')
+    el('#file').set_input_files(str(ROOT / 'docs/preview.png'))
     p.wait_for_function("document.getElementById('scanNote').textContent.includes('已检查')")
     el('#forget').click()
     assert not el('#media img').count()
@@ -120,12 +125,12 @@ with sync_playwright() as pw:
     assert json.loads(el('#toolOutput').inner_text())['exclude'][0]['id']=='shake'
     el('#toolName').select_option('gamelex_lookup')
     assert json.loads(el('#toolOutput').inner_text())['matches'][0]['id']=='ik'
-    p.screenshot(path='test-connect.png')
+    p.screenshot(path=str(SHOTS / 'test-connect.png'))
     for tab in ('dsh','editor','doubao'):
         el(f'[data-platform="{tab}"]').click()
         assert el('#'+tab).is_visible()
         for link in el('#'+tab+' a[download]').all():
-            assert Path(link.get_attribute('href')).is_file()
+            assert (SITE / link.get_attribute('href')).resolve().is_file()
     for target in ('connect','vision','translate','atlas'):
         el('#'+target+'Link').click()
         p.wait_for_url('**/index.html#'+target)

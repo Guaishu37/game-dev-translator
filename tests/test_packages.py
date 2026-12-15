@@ -9,16 +9,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
-root = Path(__file__).resolve().parent
+root = Path(__file__).resolve().parent.parent
+dist = root / "dist"
 terms = json.loads(subprocess.check_output(
-    ["node", "-e", "process.stdout.write(JSON.stringify(require('./terms.js')))"], cwd=root))
+    ["node", "-e", "process.stdout.write(JSON.stringify(require('./core/terms.js')))"], cwd=root))
 ids = [t["id"] for t in terms]
 assert len(ids) == 180
 
 with TemporaryDirectory() as temp:
     def unpack(key):
         dest = Path(temp) / key
-        with ZipFile(root / ("gamelex-" + key + ".zip")) as z:
+        with ZipFile(dist / ("gamelex-" + key + ".zip")) as z:
             assert z.testzip() is None
             for f in z.namelist():
                 assert not any(p.startswith(".") or p == "project.json" for p in Path(f).parts)

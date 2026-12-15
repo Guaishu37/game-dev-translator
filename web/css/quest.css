@@ -186,7 +186,7 @@ nav a.active::after {
   height: 100%;
   background:
     linear-gradient(90deg, #111830 0%, transparent 44%),
-    url(voyage.png) center/cover;
+    url(../assets/voyage.png) center/cover;
 }
 .world a {
   width: 34px;
@@ -706,7 +706,7 @@ dialog:has(.challenge) {
     background:
       linear-gradient(0deg, #111930, transparent 42%),
       linear-gradient(90deg, #111930a6, transparent 75%),
-      url(voyage.png) 84% center/auto 100%;
+      url(../assets/voyage.png) 84% center/auto 100%;
   }
   .world a:nth-child(2) {
     display: flex;

@@ -1,34 +1,14 @@
 {
-  "name": "dsh-plugin-gamelex",
+  "name": "game-dev-translator",
   "version": "0.4.0",
   "license": "MIT",
-  "description": "译游 GameLex · 中文游戏效果翻译与三引擎术语图鉴",
+  "description": "译游 GameLex · 用中文描述游戏效果，反查三引擎开发术语与交互演示",
   "private": true,
   "type": "commonjs",
-  "main": "deepseek.mjs",
-  "exports": {
-    ".": "./deepseek.mjs",
-    "./sdk": "./gamelex.js",
-    "./locale/*.json": "./locale/*.json",
-    "./icon": "./logo.svg"
-  },
-  "files": [
-    "deepseek.mjs",
-    "gamelex.js",
-    "terms.js",
-    "translate.js",
-    "mcp.cjs",
-    "cordis.patch.yml",
-    "locale/*.json",
-    "logo.svg",
-    "CONNECT.md"
-  ],
   "scripts": {
-    "test": "node test.js && node test-tools.cjs"
-  },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
+    "test": "node tests/test.js && node tests/test-tools.cjs",
+    "build:packages": "python scripts/pack_plugin.py && python scripts/pack_doubao.py && python scripts/pack_editors.py",
+    "build:site": "python scripts/build_site.py",
+    "test:packages": "python tests/test_packages.py"
   }
 }

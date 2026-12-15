@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const terms = require("./terms");
-const translate = require("./translate");
+const terms = require("../core/terms");
+const translate = require("../core/translate");
 const ids = (text) =>
   translate(text, terms).results.map(
     ({ term, negative }) => (negative ? "!" : "") + term.id,

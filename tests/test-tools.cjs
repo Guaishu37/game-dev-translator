@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
-const api = require("./gamelex.js");
+const api = require("../core/gamelex.js");
 const path = require("node:path");
-const all = require("./terms.js");
+const all = require("../core/terms.js");
 for (const t of all) {
   for (const q of [t.id, t.zh, t.en]) {
     const r = api.lookup(q);
@@ -21,7 +21,7 @@ assert.throws(() => api.describe("x".repeat(2501)));
 assert.throws(() => api.describe("x", "Unity2"));
 assert.throws(() => api.run("gamelex_lookup", { query: "IK", other: true }));
 async function test() {
-  const plugin = await import("./deepseek.mjs"),
+  const plugin = await import("../integrations/deepseek-harness/deepseek.mjs"),
     tools = new Map();
   plugin.apply({ tools: { register: (t) => tools.set(t.name, t) } });
   assert.equal(tools.size, 2);
@@ -56,7 +56,8 @@ async function test() {
     req(7, "ping"),
     req(8, "no_such_method"),
   ];
-  const proc = spawnSync(process.execPath, [path.join(__dirname, "mcp.cjs")], {
+  const mcpPath = path.join(__dirname, "../integrations/mcp/mcp.cjs");
+  const proc = spawnSync(process.execPath, [mcpPath], {
     input: lines.join("\n") + "\n",
     encoding: "utf8",
     timeout: 5000,
@@ -77,7 +78,7 @@ async function test() {
   assert.equal(r[7].error.code, -32700);
   assert.deepEqual(r[8].result, {});
   assert.equal(r[9].error.code, -32601);
-  const legacy = spawnSync(process.execPath, [path.join(__dirname, "mcp.cjs")], {
+  const legacy = spawnSync(process.execPath, [mcpPath], {
     input:
       [
         req(1, "initialize", { protocolVersion: "2024-11-05" }),

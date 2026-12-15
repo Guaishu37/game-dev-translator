@@ -1,4 +1,11 @@
-import gamelex from "./gamelex.js";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+let gamelex;
+try {
+  gamelex = require("./gamelex.js");
+} catch {
+  gamelex = require("../../core/gamelex.js");
+}
 export const name = "gamelex-glossary";
 export const inject = ["tools"];
 export function apply(ctx) {

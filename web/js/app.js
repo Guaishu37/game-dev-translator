@@ -400,7 +400,7 @@ document.addEventListener("click", (e) => {
 $("about").onclick = () => {
   modal.innerHTML =
     closeButton +
-    '<div class="info"><h2 id="title">如何使用译游</h2><p>按 / 搜索，点卡片查看原理，按 Esc 返回。播放图标表示动画，图层图标表示手动调节。书签保存在当前浏览器。</p><h3>描述想看到的画面</h3><p>在翻译器输入动作、位置、变化和时机。它用本地词库和规则匹配，能识别部分否定语气，复杂句请核对后再复制。</p><h3>资料与范围</h3><p>演示为简化示意。对照词是检索起点，可能需要额外组件、着色器或脚本。详见 <a href="RESEARCH.md" target="_blank" rel="noopener noreferrer">调研记录</a>、<a href="https://docs.unity3d.com/cn/current/Manual/Glossary.html" target="_blank" rel="noopener noreferrer">Unity</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unity-to-unreal-engine-overview" target="_blank" rel="noopener noreferrer">Unreal</a> 和 <a href="https://docs.godotengine.org/en/stable/" target="_blank" rel="noopener noreferrer">Godot</a>。</p></div>';
+    '<div class="info"><h2 id="title">如何使用译游</h2><p>按 / 搜索，点卡片查看原理，按 Esc 返回。播放图标表示动画，图层图标表示手动调节。书签保存在当前浏览器。</p><h3>描述想看到的画面</h3><p>在翻译器输入动作、位置、变化和时机。它用本地词库和规则匹配，能识别部分否定语气，复杂句请核对后再复制。</p><h3>资料与范围</h3><p>演示为简化示意。对照词是检索起点，可能需要额外组件、着色器或脚本。详见 <a href="../docs/RESEARCH.md" target="_blank" rel="noopener noreferrer">调研记录</a>、<a href="https://docs.unity3d.com/cn/current/Manual/Glossary.html" target="_blank" rel="noopener noreferrer">Unity</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unity-to-unreal-engine-overview" target="_blank" rel="noopener noreferrer">Unreal</a> 和 <a href="https://docs.godotengine.org/en/stable/" target="_blank" rel="noopener noreferrer">Godot</a>。</p></div>';
   modal.showModal();
 };
 function route() {

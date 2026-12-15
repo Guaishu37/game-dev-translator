@@ -3,7 +3,11 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url=Path("lab.html").resolve().as_uri()
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "dist/site" if (ROOT / "dist/site/lab.html").is_file() else ROOT / "web"
+SHOTS = ROOT / "dist/screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
+url=(SITE / "lab.html").resolve().as_uri()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None,
                               args=['--enable-unsafe-swiftshader'])
@@ -19,7 +23,7 @@ with sync_playwright() as pw:
         page.locator(f'.tabs a[href="#{key}"]').click()
         page.wait_for_selector('.tabs .active[href="#'+key+'"]')
         page.wait_for_function("!stepFrame")
-        page.screenshot(path=f'test-{key}.png')
+        page.screenshot(path=str(SHOTS / f'test-{key}.png'))
         rect=viewport.bounding_box()
         def draw():
             page.wait_for_function("!stepFrame")
@@ -50,7 +54,7 @@ with sync_playwright() as pw:
       }return true;
     }""")
     page.set_viewport_size({'width':360,'height':780})
-    page.screenshot(path="test-labphone.png")
+    page.screenshot(path=str(SHOTS / "test-labphone.png"))
     assert page.evaluate("document.documentElement.scrollWidth")<=360
     assert not errors,errors
     page=browser.new_page()

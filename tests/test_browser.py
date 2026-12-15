@@ -3,18 +3,23 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "dist/site" if (ROOT / "dist/site/index.html").is_file() else ROOT / "web"
+SHOTS = ROOT / "dist/screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=os.environ.get('CHROME_PATH') or None)
     page = browser.new_page(viewport={'width':1440, 'height':945}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto(Path('index.html').resolve().as_uri())
+    page.goto((SITE / 'index.html').resolve().as_uri())
     cards = page.locator('.card')
     print(cards.count(), errors)
     assert cards.count() == 180 and not errors
     page.wait_for_function("document.querySelector(\'.thumb canvas\').getContext(\'2d\').getImageData(2,2,1,1).data[3] > 0")
-    page.screenshot(path='preview.png')
+    page.screenshot(path=str(ROOT / 'docs/preview.png') if os.environ.get('UPDATE_PREVIEW') else str(SHOTS / 'preview.png'))
     animated = page.evaluate("""() => {
         const canvas = document.createElement('canvas');
         canvas.width = 240; canvas.height = 130;
@@ -34,7 +39,7 @@ with sync_playwright() as playwright:
     }""")
     print('Animated demos:',animated)
     page.locator('.card a').first.click()
-    page.screenshot(path='test-detail.png')
+    page.screenshot(path=str(SHOTS / 'test-detail.png'))
     assert page.evaluate("terms.every(t=>related(t).length>0 && related(t).every(Boolean))")
     page.locator('#compare').click()
     page.locator('#divider').press('ArrowLeft')
@@ -83,7 +88,7 @@ with sync_playwright() as playwright:
     assert 'Unreal' in page.locator('#brief').input_value()
     page.locator('#copyBrief').click()
     page.get_by_text('已复制',exact=True).wait_for(timeout=3000)
-    page.screenshot(path='test-translate.png',full_page=True)
+    page.screenshot(path=str(SHOTS / 'test-translate.png'),full_page=True)
     page.locator('#brief').fill("手动调整的内容")
     page.locator('#engine').select_option(label='Godot')
     assert page.locator('#manual').input_value()=="手动调整的内容"
@@ -96,7 +101,7 @@ with sync_playwright() as playwright:
     page.locator('#atlasLink').click()
     page.locator('#query').fill('')
     page.set_viewport_size({'width':390, 'height':844})
-    page.screenshot(path='test-mobile.png')
+    page.screenshot(path=str(SHOTS / 'test-mobile.png'))
     for width in (320,390,600,810,1024,1280):
         page.set_viewport_size({'width':width, 'height':800})
         assert page.evaluate("document.documentElement.scrollWidth") <= width

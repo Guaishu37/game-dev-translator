@@ -1,5 +1,11 @@
 // Single JSON request on stdin. Do not evaluate commands or read local project files.
-const api = require("./gamelex.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const api = require(
+  fs.existsSync(path.join(__dirname, "gamelex.js"))
+    ? "./gamelex.js"
+    : "../../core/gamelex.js",
+);
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data",chunk=>{

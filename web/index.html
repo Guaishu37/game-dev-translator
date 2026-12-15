@@ -8,16 +8,16 @@
       content="用中文描述游戏效果，查中英文术语、看交互演示，对照 Unity、Unreal Engine 和 Godot。"
     />
     <title>译游 · 游戏开发术语图鉴</title>
-    <link rel="stylesheet" href="style.css?v=4" />
-    <link rel="icon" href="logo.svg?v=4" />
-    <link rel="stylesheet" href="compare.css?v=4" />
-    <link rel="stylesheet" href="quest.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
+    <link rel="icon" href="assets/logo.svg?v=4" />
+    <link rel="stylesheet" href="css/compare.css?v=4" />
+    <link rel="stylesheet" href="css/quest.css?v=4" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <a class="brand" href="#atlas"
-          ><img src="logo.svg?v=3" alt="" />译游<span>GameLex</span></a
+          ><img src="assets/logo.svg?v=4" alt="" />译游<span>GameLex</span></a
         >
         <nav>
           <a href="#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
@@ -217,13 +217,13 @@
               </div>
               <p><a href="#translate">用自己的描述生成编程提示词 →</a></p>
               <div class="tools">
-                <a href="gamelex-skill.zip" download>独立技能包 ↓</a
-                ><a href="gamelex-doubao.zip" download>个人插件包 ↓</a>
+                <a href="../dist/gamelex-skill.zip" download>独立技能包 ↓</a
+                ><a href="../dist/gamelex-doubao.zip" download>个人插件包 ↓</a>
               </div>
               <p>
                 两种包任选一种。个人插件需用豆包官方 dbx
                 工具登录并安装，尚未上架商店。<a
-                  href="https://github.com/Guaishu37/game-dev-translator/blob/main/CONNECT.md#doubao"
+                  href="https://github.com/Guaishu37/game-dev-translator/blob/main/docs/CONNECT.md#doubao"
                   >安装步骤 ↗</a
                 >
               </p>
@@ -235,7 +235,7 @@
                 目录后打开 Tools → GameLex。虚幻启用 Python Editor Script Plugin
                 后运行 gamelex_unreal.py。
               </p>
-              <a class="primary" href="gamelex-editors.zip" download
+              <a class="primary" href="../dist/gamelex-editors.zip" download
                 >下载编辑器工具 ↓</a
               >
               <p>内含安装说明。请先在空项目验证。</p>
@@ -247,7 +247,7 @@
                 package.json 的文件夹路径。安装并启用后，新建对话试试。
               </p>
               <div class="tools">
-                <a class="primary" href="gamelex-dsh.zip" download
+                <a class="primary" href="../dist/gamelex-dsh.zip" download
                   >下载插件包 ↓</a
                 ><button id="promptCopy">复制试用提示词</button>
               </div>
@@ -324,18 +324,18 @@ api.describe("背景虚一点", "Unity")</pre
     </main>
     <dialog id="modal" aria-labelledby="title"></dialog>
     <div role="status" id="toast"></div>
-    <script src="terms.js?v=4"></script>
-    <script src="translate.js?v=4"></script>
-    <script src="art.js?v=4"></script>
-    <script src="models.js?v=4"></script>
-    <script src="diagrams.js?v=4"></script>
-    <script src="platform.js?v=4"></script>
-    <script src="compare.js?v=4"></script>
-    <script src="gamelex.js?v=4"></script>
-    <script src="icons.js?v=4"></script>
-    <script src="adventure.js?v=4"></script>
-    <script src="app.js?v=4"></script>
-    <script src="scan.js?v=4"></script>
-    <script src="field.js?v=4"></script>
+    <script src="../core/terms.js?v=4"></script>
+    <script src="../core/translate.js?v=4"></script>
+    <script src="js/art.js?v=4"></script>
+    <script src="js/models.js?v=4"></script>
+    <script src="js/diagrams.js?v=4"></script>
+    <script src="js/platform.js?v=4"></script>
+    <script src="js/compare.js?v=4"></script>
+    <script src="../core/gamelex.js?v=4"></script>
+    <script src="js/icons.js?v=4"></script>
+    <script src="js/adventure.js?v=4"></script>
+    <script src="js/app.js?v=4"></script>
+    <script src="js/scan.js?v=4"></script>
+    <script src="js/field.js?v=4"></script>
   </body>
 </html>

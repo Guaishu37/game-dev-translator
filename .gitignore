@@ -1,3 +1,4 @@
+dist/
 test-*.png
 __pycache__/
 .DS_Store

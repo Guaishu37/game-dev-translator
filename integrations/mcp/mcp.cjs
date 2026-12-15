@@ -1,8 +1,19 @@
 #!/usr/bin/env node
 // Minimal newline-delimited stdio server. No port, network, workspace or API key.
-const api = require("./gamelex.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const api = require(
+  fs.existsSync(path.join(__dirname, "gamelex.js"))
+    ? "./gamelex.js"
+    : "../../core/gamelex.js",
+);
+const pkg = require(
+  fs.existsSync(path.join(__dirname, "package.json"))
+    ? "./package.json"
+    : "../../package.json",
+);
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const info = { name: "gamelex", version: require("./package.json").version };
+const info = { name: "gamelex", version: pkg.version };
 if (process.argv[2] === "--config") {
   console.log(
     JSON.stringify(
