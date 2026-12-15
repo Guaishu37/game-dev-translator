@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="用中文描述游戏效果，查中英文术语、看交互演示，对照 Unity、Unreal Engine 和 Godot。"
+    />
+    <title>译游 · 游戏开发术语图鉴</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="logo.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="#atlas"
+          ><img src="logo.svg" alt="" />译游<span>GameLex</span></a
+        >
+        <nav>
+          <a href="#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
+          ><a href="#translate" id="translateLink" data-icon="wand"
+            >黑话翻译器</a
+          >
+        </nav>
+        <a id="savedLink" href="#saved" data-icon="save"
+          >我的收藏 <small id="count"></small
+        ></a>
+        <button id="about" data-icon="help" aria-label="使用说明"></button>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="hero">
+        <canvas
+          id="banner"
+          width="2400"
+          height="540"
+          aria-hidden="true"
+        ></canvas>
+        <div class="heroCopy">
+          <h1>游戏开发术语图鉴</h1>
+          <p>看懂游戏里的每一种效果，找到它的专业叫法。</p>
+          <form id="search">
+            <span data-icon="search"></span
+            ><input
+              id="query"
+              type="search"
+              placeholder="搜索术语、英文缩写，或描述一个效果…"
+              aria-label="搜索术语或描述效果"
+              autocomplete="off"
+            /><button id="go" aria-label="搜索或翻译">/</button>
+          </form>
+          <div id="popular">
+            热门搜索 <button>光照</button><button>骨骼</button
+            ><button>景深</button><button>拖尾</button><button>打击感</button>
+          </div>
+        </div>
+      </section>
+      <section id="translator" hidden>
+        <h1>黑话翻译器</h1>
+        <p>像跟朋友聊天一样描述画面，试试能拆出哪些开发术语。</p>
+        <div class="composer">
+          <textarea
+            id="wish"
+            rows="3"
+            maxlength="2500"
+            placeholder="比如，角色冲刺时身后留下一道蓝光，停下时镜头轻轻抖一下。"
+            aria-label="效果描述"
+          ></textarea>
+          <div class="tools">
+            <button id="voice" data-icon="mic">语音输入</button
+            ><button id="clear">清空</button
+            ><button id="run" class="primary" data-icon="wand">翻译效果</button>
+          </div>
+        </div>
+        <div id="note" role="status">
+          文字在本机分析。使用语音时，浏览器可能将音频发送到其识别服务。
+        </div>
+        <div id="examples">
+          试试这些 <button>林间光束</button><button>上下楼梯</button
+          ><button>冲刺反馈</button><button>霓虹灯牌</button>
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </section>
+      <section id="library">
+        <div id="categories"></div>
+        <div class="row">
+          <h2 id="heading">全部术语</h2>
+          <span id="total"></span>
+          <div class="switch">
+            <button id="cards" data-icon="grid" aria-label="卡片视图"></button
+            ><button id="list" data-icon="list" aria-label="列表视图"></button>
+          </div>
+        </div>
+        <div id="matches"></div>
+        <div id="gallery"></div>
+      </section>
+      <footer>
+        译游 GameLex　·　Unity / Unreal Engine / Godot　·　交互原理示意
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="title"></dialog>
+    <div role="status" id="toast"></div>
+    <script src="terms.js"></script>
+    <script src="translate.js"></script>
+    <script src="art.js"></script>
+    <script src="models.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
