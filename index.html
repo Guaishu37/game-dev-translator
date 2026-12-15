@@ -9,22 +9,25 @@
     />
     <title>译游 · 游戏开发术语图鉴</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="logo.svg" />
+    <link rel="icon" href="logo.svg?v=3" />
     <link rel="stylesheet" href="compare.css?v=2" />
+    <link rel="stylesheet" href="quest.css?v=3" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <a class="brand" href="#atlas"
-          ><img src="logo.svg" alt="" />译游<span>GameLex</span></a
+          ><img src="logo.svg?v=3" alt="" />译游<span>GameLex</span></a
         >
         <nav>
           <a href="#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
           ><a href="#translate" id="translateLink" data-icon="wand"
             >黑话翻译器</a
+          ><a href="#vision" id="visionLink" data-icon="scan">画面反查</a
           ><a href="lab.html" data-icon="cube">三维实验室</a>
         </nav>
-        <a id="savedLink" href="#saved" data-icon="save"
+        <a id="connectLink" href="#connect" data-icon="plug">插件接入</a
+        ><a id="savedLink" href="#saved" data-icon="save"
           >我的收藏 <small id="count"></small
         ></a>
         <button id="about" data-icon="help" aria-label="使用说明"></button>
@@ -32,24 +35,39 @@
     </header>
     <main class="shell">
       <section id="hero">
-        <canvas
-          id="banner"
-          width="2400"
-          height="540"
-          aria-hidden="true"
-        ></canvas>
+        <div class="world">
+          <a
+            href="#term/trail"
+            aria-label="流星的拖尾"
+            style="left: 63%; top: 18%"
+            ><span>流星 · 拖尾</span></a
+          >
+          <a
+            href="#term/bloom"
+            aria-label="精灵的辉光"
+            style="left: 77%; top: 53%"
+            ><span>精灵 · 辉光</span></a
+          >
+          <a
+            href="#term/fog"
+            aria-label="远山的距离雾"
+            style="left: 53%; top: 61%"
+            ><span>远山 · 距离雾</span></a
+          >
+        </div>
         <div class="heroCopy">
-          <h1>游戏开发术语图鉴</h1>
-          <p>看懂游戏里的每一种效果，找到它的专业叫法。</p>
+          <div class="eyebrow">GAME DEV LEXICON</div>
+          <h1>游戏开发<span>术语图鉴</span></h1>
+          <p>从一句描述、一帧画面，找到游戏效果的专业叫法。</p>
           <form id="search">
             <span data-icon="search"></span
             ><input
               id="query"
               type="search"
-              placeholder="搜索术语、英文缩写，或描述一个效果…"
+              placeholder="搜术语、英文缩写，或描述一个效果…"
               aria-label="搜索术语或描述效果"
               autocomplete="off"
-            /><button id="go" aria-label="搜索或翻译">/</button>
+            /><button id="go" aria-label="搜索或翻译">搜索</button>
           </form>
           <div id="popular">
             热门搜索 <button>光照</button><button>骨骼</button
@@ -85,11 +103,116 @@
         <div id="clarify"></div>
         <div id="results" aria-live="polite"></div>
       </section>
+      <section id="vision" hidden>
+        <div class="eyebrow">FRAME SCANNER</div>
+        <h1>画面反查</h1>
+        <p>挑一帧游戏画面，找出值得对照的视觉效果。文件只在本机处理。</p>
+        <div class="scanner">
+          <div>
+            <div id="drop">
+              <div id="placeholder">
+                <span data-icon="scan"></span>
+                <h2>拖入截图或视频</h2>
+                <p>PNG、JPEG、WebP 或浏览器可播放的短片</p>
+              </div>
+              <div id="media"></div>
+              <div class="tools">
+                <button id="pick" class="primary">选择本地文件</button
+                ><input
+                  type="file"
+                  id="file"
+                  accept="image/png,image/jpeg,image/webp,video/*"
+                  hidden
+                />
+                <button id="forget" hidden>清除画面</button>
+              </div>
+            </div>
+            <div class="related" id="samples">
+              试用样片 <button data-sample="bloom">发光水晶</button
+              ><button data-sample="particle">飘散火花</button
+              ><button data-sample="vignette">暗角镜头</button>
+            </div>
+            <p id="scanNote" role="status"></p>
+          </div>
+          <div id="clues"></div>
+        </div>
+      </section>
+      <section id="connect" hidden>
+        <div class="eyebrow">GAMELEX TOOLS</div>
+        <h1>插件接入</h1>
+        <p>
+          在 DeepSeek Harness
+          或其他工具中查词、拆解游戏效果，随时回到图鉴看演示。
+        </p>
+        <div class="bridge">
+          <div>
+            <h2>DeepSeek Harness</h2>
+            <p>
+              解压插件包到一个长期保留的文件夹。在桌面端打开「插件」，在「添加插件」旁的菜单选择「安装第三方插件」，输入包含
+              package.json 的文件夹路径。安装并启用后，新建对话试试。
+            </p>
+            <div class="tools">
+              <a class="primary" href="gamelex-dsh.zip" download>下载插件包 ↓</a
+              ><button id="promptCopy">复制试用提示词</button>
+            </div>
+            <blockquote id="promptText">
+              请用 gamelex_translate
+              把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语，再用
+              gamelex_lookup 解释拖尾，附演示链接。
+            </blockquote>
+            <details>
+              <summary>其他客户端 · MCP</summary>
+              <p>
+                解压同一份插件包，在目录中使用 Node.js 22
+                或更新版本运行下面的命令。把输出的 gamelex 条目合并到客户端的
+                mcpServers 中。
+              </p>
+              <pre>node mcp.cjs --config</pre>
+            </details>
+            <details>
+              <summary>网站与应用 · JavaScript</summary>
+              <p>
+                依次加载 terms.js、translate.js 和
+                gamelex.js，即可使用右侧试用的同一套接口。也可以在 Node.js
+                里直接引入。
+              </p>
+              <pre>
+const api = require("./gamelex.js")
+api.lookup("IK")
+api.describe("背景虚一点", "Unity")</pre
+              >
+            </details>
+          </div>
+          <div>
+            <h2>试用本地工具</h2>
+            <p>这里直接执行插件里的查词逻辑，无需登录或模型密钥。</p>
+            <form id="tryTool">
+              <select id="toolName" aria-label="工具">
+                <option value="gamelex_translate">翻译效果</option>
+                <option value="gamelex_lookup">查术语</option>
+              </select>
+              <input
+                id="toolInput"
+                aria-label="测试内容"
+                value="背景虚一点，镜头不要抖"
+                maxlength="2500"
+                required
+              />
+              <button class="primary">运行</button>
+            </form>
+            <pre id="toolOutput" aria-live="polite"></pre>
+          </div>
+        </div>
+        <p>
+          插件本身只查询随包词库。聊天内容如何传输取决于宿主和模型服务。截图与视频反查仅在图鉴网页提供。
+        </p>
+      </section>
       <section id="library">
         <div id="categories"></div>
         <div class="row">
           <h2 id="heading">全部术语</h2>
           <span id="total"></span>
+          <button id="quiz" data-icon="game">看图猜词</button>
           <div class="switch">
             <button id="cards" data-icon="grid" aria-label="卡片视图"></button
             ><button id="list" data-icon="list" aria-label="列表视图"></button>
@@ -105,11 +228,15 @@
     <dialog id="modal" aria-labelledby="title"></dialog>
     <div role="status" id="toast"></div>
     <script src="terms.js?v=2"></script>
-    <script src="translate.js?v=2"></script>
+    <script src="translate.js?v=3"></script>
     <script src="art.js?v=2"></script>
     <script src="models.js"></script>
     <script src="diagrams.js?v=2"></script>
-    <script src="compare.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="compare.js?v=3"></script>
+    <script src="gamelex.js"></script>
+    <script src="icons.js"></script>
+    <script src="adventure.js"></script>
+    <script src="app.js?v=3"></script>
+    <script src="scan.js"></script>
   </body>
 </html>

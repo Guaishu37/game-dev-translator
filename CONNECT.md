@@ -1,0 +1,50 @@
+# 译游 GameLex · 接入指南
+
+把“脚底应该贴住台阶”“人物冲刺时有一道蓝光”这样的描述转成专业术语，附交互演示与 Unity、Unreal、Godot 检索词。词库与匹配规则随包提供，无需构建或单独配置 API 密钥。
+
+[下载插件包](https://guaishu37.github.io/game-dev-translator/gamelex-dsh.zip) · [直接试用](https://guaishu37.github.io/game-dev-translator/#connect) · [浏览图鉴](https://guaishu37.github.io/game-dev-translator/)
+
+## DeepSeek Harness 桌面端
+
+1. 解压到长期保留的目录。打开「插件」，点击「添加插件」旁的箭头，选择「安装第三方插件」，输入含有 `package.json` 和 `cordis.patch.yml` 的文件夹绝对路径，安装后点击「立即启用」。也可使用完整的仓库目录。
+2. 查看「译游 · 游戏开发术语图鉴」是否已启用。新建一个可调用工具的对话，试着发送下面的提示词。
+
+> 请用 gamelex_translate 把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语。用 gamelex_lookup 解释拖尾，附上演示链接。
+
+预期能看到拖尾、Niagara 的 Ribbon Renderer 和镜头震动排除项。若未看到工具，检查所选对话模式、插件启用状态与客户端提示。卸载时先在插件管理中移除，再处理本地目录。为避免同名工具冲突，同一个客户端选择原生插件或 MCP 其中一种。
+
+这个包面向 [DeepSeek Harness](https://www.deepseek.com/zh/harness/) 的工具接口。普通网页版对话框不能直接运行本地插件包。宿主的模型调用、联网、权限与费用取决于自己的配置。
+
+## MCP 客户端
+
+解压同一份包，安装 Node.js 22 或更高版本。进入目录运行下面的命令。它只打印当前机器的配置，不会修改客户端。
+
+```sh
+node mcp.cjs --config
+```
+
+将输出的 gamelex 条目合并进客户端的 mcpServers，保留已有服务器。如果客户端按表单添加，传输方式选择 stdio，命令使用 Node 可执行文件的完整路径，参数填写 mcp.cjs 的完整路径。重新加载后应列出两个工具。服务只使用标准输入输出，不开网络端口。支持 MCP 2025-11-25、2025-06-18、2025-03-26 和 2024-11-05 的基础工具消息。
+
+## 网站与应用
+
+浏览器按顺序用普通 script 加载同目录的 `terms.js`、`translate.js`、`gamelex.js`，调用全局 GameLex。Node.js 可直接引入 CommonJS 接口。
+
+```js
+const api = require("./gamelex.js");
+const result = api.describe("背景虚一点，镜头不要抖", "Unity");
+console.log(result.include, result.exclude);
+console.log(api.lookup("IK").matches[0].demo);
+```
+
+| 工具              | 参数                                                       | 返回值                                                                                                                        |
+| ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| gamelex_lookup    | query，1 至 100 字                                         | matches 最多 5 条，含释义、原理、例句、三引擎检索词与链接                                                                     |
+| gamelex_translate | text，1 至 2500 字。可选 engine，取 Unity、Unreal 或 Godot | include 与 exclude 各最多 8 条。more 表示截断。conflicts 为冲突项，unmatched 列出部分未识别文字，question 和 options 用于追问 |
+
+其他支持工具调用的应用可将 `api.definitions` 的每项包装为 `{ type: "function", function: spec }`，并用 `api.run(name, args)` 在本地执行已解析的参数对象。捕获参数错误后向用户提示。用户输入和输出按纯文本显示，不作为 HTML 或后续指令执行。
+
+## 范围与验证
+
+- 词库包含 150 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
+- 插件本身不读取工作区、联网或写入数据。宿主和模型服务可能传输对话和工具结果。打开演示链接会访问图鉴网站。图片和视频反查仅在网页中本地运行。
+- 在完整源码目录运行 `npm test` 可验证词库、SDK、插件导出与 MCP 子进程通信。原生工具按 [Harness 工具文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/tool.md) 和本机 0.3.0-rc.2 接口实现。MCP 参考 [初始化](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) 与 [工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。

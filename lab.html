@@ -7,20 +7,25 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="compare.css" />
     <link rel="stylesheet" href="lab.css" />
-    <link rel="icon" href="logo.svg" />
+    <link rel="icon" href="logo.svg?v=3" />
+    <link rel="stylesheet" href="quest.css?v=3" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <a class="brand" href="index.html"
-          ><img src="logo.svg" alt="" />译游<span>GameLex</span></a
+          ><img src="logo.svg?v=3" alt="" />译游<span>GameLex</span></a
         >
         <nav>
-          <a href="index.html">术语图鉴</a
-          ><a href="index.html#translate">黑话翻译器</a
-          ><a class="active" href="#light">三维实验室</a>
+          <a href="index.html#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
+          ><a href="index.html#translate" id="translateLink" data-icon="wand"
+            >黑话翻译器</a
+          ><a href="index.html#vision" data-icon="scan">画面反查</a
+          ><a class="active" href="#light" data-icon="cube">三维实验室</a>
         </nav>
-        <a id="savedLink" href="index.html#saved">我的收藏</a>
+        <a id="connectLink" href="index.html#connect" data-icon="plug"
+          >插件接入</a
+        ><a id="savedLink" href="index.html#saved" data-icon="save">我的收藏</a>
       </div>
     </header>
     <main class="shell">
@@ -71,6 +76,7 @@
     <script src="models.js"></script>
     <script src="diagrams.js?v=2"></script>
     <script src="renderer.js"></script>
+    <script src="icons.js"></script>
     <script src="lab.js"></script>
   </body>
 </html>

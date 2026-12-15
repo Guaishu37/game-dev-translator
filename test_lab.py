@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         rect=viewport.bounding_box()
         def draw():
             page.wait_for_function("!stepFrame")
+            # Wait until the WebGL update has reached the compositor.
+            page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))")
             return viewport.screenshot()
         before=draw()
         page.mouse.move(rect['x']+rect['width']*.68,rect['y']+rect['height']*.48)
@@ -31,7 +33,7 @@ with sync_playwright() as pw:
         page.mouse.up()
         assert draw()!=before,key
         page.locator('#restore').click()
-        assert draw()==before
+        assert draw()==before,key
         if key=='rig':
             page.locator('#x').press('End')
             page.get_by_text('目标超出臂展',exact=False).wait_for()

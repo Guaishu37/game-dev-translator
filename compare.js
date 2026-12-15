@@ -118,40 +118,20 @@ function setupCompare(t, draw, step) {
     }
   };
 }
-function clarify(text, results) {
-  const prompts = [
-    [
-      /打击感|力度不够|没有力度/,
-      "希望接触时发生什么？",
-      ["hitstop", "shake", "flash", "impact", "impulse"],
-    ],
-    [
-      /光照|发光|亮一点|灯光/,
-      "想让哪一部分亮起来？",
-      ["emission", "bloom", "point", "volume", "rim"],
-    ],
-    [
-      /脚滑|脚穿|走路不自然|动作僵/,
-      "要改哪一段动作？",
-      ["ik", "footlock", "root", "blend"],
-    ],
-    [
-      /电影感|镜头感/,
-      "希望画面有什么变化？",
-      ["dof", "grade", "grain", "dolly", "lens"],
-    ],
-  ];
-  const match = prompts.find(([re]) => re.test(text)),
-    area = $("clarify");
+function clarify(text, results, unknown) {
+  const area = $("clarify");
   area.innerHTML = "";
-  if (!match) return;
-  const options = match[2].filter(
-    (id) => !results.some((r) => r.term.id === id),
+  if (!text) return;
+  const { question, ids: options } = translate.followup(
+    text,
+    results,
+    unknown,
+    terms,
   );
   if (!options.length) return;
   area.innerHTML =
     "<b>" +
-    match[1] +
+    question +
     '</b> 选一项补充描述<div class="related">' +
     options
       .map((id) => {

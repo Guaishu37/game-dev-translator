@@ -1,12 +1,22 @@
 # 译游 GameLex
 
-[在线图鉴](https://guaishu37.github.io/game-dev-translator/) · [黑话翻译器](https://guaishu37.github.io/game-dev-translator/#translate) · [三维实验室](https://guaishu37.github.io/game-dev-translator/lab.html)
+[下载 DeepSeek Harness 插件](https://guaishu37.github.io/game-dev-translator/gamelex-dsh.zip) · [插件在线试用](https://guaishu37.github.io/game-dev-translator/#connect) · [MCP 与 JavaScript 接入指南](CONNECT.md)
+
+[在线图鉴](https://guaishu37.github.io/game-dev-translator/) · [黑话翻译器](https://guaishu37.github.io/game-dev-translator/#translate) · [画面反查](https://guaishu37.github.io/game-dev-translator/#vision) · [三维实验室](https://guaishu37.github.io/game-dev-translator/lab.html)
 
 **用中文描述你想要的游戏效果，找到它的专业叫法。**
 
 做游戏时，脑子里可能已经有了画面，却不知道该搜什么。译游把一段话拆成候选术语，用可调的交互图解释每个效果，再给出 Unity、Unreal Engine 和 Godot 里的检索词。
 
 ![译游图鉴首页，展示辉光、骨骼、体积光与粒子系统](preview.png)
+
+## v0.3 从画面和对话出发
+
+- **首页探索**　试试悬停或点选流星和精灵旁的星标。桌面端悬停可播放动态卡片。点「看图猜词」可从 18 个效果中随机挑战 5 题，结束后打开错题复习。开启减少动态后默认显示静帧。首页场景插画由 OpenAI 图像生成工具生成，界面像素图标、术语图解与交互代码在仓库中提供。
+- **本机画面反查**　试用内置样片，也可以选择或拖入图片（PNG、JPEG、WebP，最大 20 MB）或浏览器能解码的视频（最大 200 MB）。勾选候选项后可以补充到翻译器。文件仅在本机处理，切换页面时保留本次预览，清除或关闭页面后释放。
+- **判断边界**　程序在缩小的画面上测量亮区扩散、小亮点、四角明暗、清晰度差异与色偏，提示辉光、粒子、暗角、景深和颜色分级。视频可手动选帧，在附近约半秒内对照 7 帧的位移反转和明暗变化，补充镜头震动和自动曝光。太短或时长未知时只看单帧。背景纹理、星空、画面切换和 UI 都可能误导判断，无法据此还原真实引擎参数。
+- **跨平台**　DeepSeek Harness 原生插件和本地 MCP 服务提供 `gamelex_lookup` 与 `gamelex_translate`。两者与 JavaScript 接口复用同一词库，内含识别、排除、追问和演示链接。插件不需要 API 密钥或网络访问，使用宿主的模型可能另计费。反查、听写和三维渲染在网页端提供。
+- **维护插件包**　修改词库、匹配逻辑或插件文件后在项目根目录运行 `python pack_plugin.py`，将生成的 `gamelex-dsh.zip` 一同发布。仓库本身也可作为本地 Harness 插件目录。
 
 ## 试一句话
 
@@ -23,7 +33,7 @@
 
 点术语看图，拖动参数，取消不符合原意的候选项。选择目标引擎后可以编辑、复制整段需求。图鉴支持中英文和缩写搜索、分类、收藏、列表视图与单词链接。按 `/` 搜索，按 `Esc` 关闭详情。
 
-## v0.2 实验指南
+## 三维实验与对照指南
 
 - [光照](https://guaishu37.github.io/game-dev-translator/lab.html#light)　拖动改变太阳方向。先降低太阳高度，再增加半影宽度，分辨影长和边缘软硬。
 - [材质](https://guaishu37.github.io/game-dev-translator/lab.html#material)　先固定粗糙度，改变金属度。再保持金属度不变，看看高光如何随粗糙度变化。
@@ -35,7 +45,7 @@
 
 - 8 类 150 个词条。每条包含释义、机制或易错点、示例需求、三引擎检索词、静态预览和可调参数。其中 79 条支持动画播放与暂停，71 条适合手动对比。
 - 原生 HTML、CSS、JavaScript、Canvas 2D 与 WebGL 2。直接打开文件就能使用文字功能，无需构建、账号或 API 密钥。网页静态托管时从根目录发布即可。离线文件链接仅在相同路径可用。
-- 文字匹配在浏览器内完成，使用别名、短语规则与简单否定识别。不能可靠理解任意口语、双重否定和上下文指代。仅收藏 ID 写入本地存储。
+- 文字匹配在浏览器内完成，使用别名、语义线索组合与否定规则。对未命中的片段，还会按相邻汉字组合的稀有程度推荐相关候选，等待用户确认。不能可靠理解任意口语、双重否定和上下文指代。仅收藏 ID 写入本地存储。
 - 语音按钮使用浏览器的中文语音识别服务，可能联网并发送音频。依赖浏览器、麦克风权限及服务可用性，建议通过 HTTPS 或 localhost 打开。也可使用系统听写。
 - 演示侧重可观察的差异，滑杆是相对值。图形经过简化，与引擎实机渲染存在差异。音频概念使用图形示意，不播放音频。引擎检索词可能涉及插件、特定渲染管线或自行编写的逻辑。
 
@@ -54,16 +64,17 @@ python -m http.server 8000 --bind 127.0.0.1
 打开 [图鉴](http://127.0.0.1:8000/) 或 [翻译器](http://127.0.0.1:8000/#translate)。开发检查使用 Node.js 和可选的 Python Playwright。
 
 ```sh
-node test.js
+npm test
 python -m pip install playwright
 python -m playwright install chromium
 python test_browser.py
 python test_lab.py
+python test_explore.py
 ```
 
 也可通过环境变量 `CHROME_PATH` 指定已安装的 Chrome 可执行文件。浏览器测试会生成首页预览和多张临时截图。
 
-本地验收覆盖 300 个中英文名称、26 组句子、全部词条打开与调参、不同时间点画面比对、动画暂停、收藏回访、翻译与复制、浏览器返回和 320 至 1280 像素间的六种页面宽度。实验室验证使用桌面 Chrome 软件渲染，检查三种拖动与重置、912 组 IK 计算、FK 控制和禁用 WebGL 后的回退。尚未在实体手机、真实麦克风或三种引擎中逐项验收。
+本地验收覆盖 300 个中英文名称、56 组句子、全部词条打开与调参、不同时间点画面比对、动画暂停、收藏回访、翻译与复制、浏览器返回和 320 至 1280 像素间的六种页面宽度。实验室验证使用桌面 Chrome 软件渲染，检查三种拖动与重置、912 组 IK 计算、FK 控制和禁用 WebGL 后的回退。另有 450 次 SDK 检索、MCP 标准输入输出子进程、插件注册、首页星标、猜词重开、三种样片、无效文件、WebM 采样、反查转入翻译器和网页工具试用检查。Windows 版 DeepSeek Harness 0.3.0-rc.2 已验证本地安装、启用、重启后显示和原生工具注册器调用。对话模型的实际调度依赖使用者账号状态。尚未在实体手机、真实麦克风或三种引擎中逐项验收。
 
 ## 如何补词
 
