@@ -75,7 +75,7 @@ async function test() {
   assert.equal(r[7].error.code, -32700);
   assert.deepEqual(r[8].result, {});
   assert.equal(r[9].error.code, -32601);
-  console.log("450 SDK queries, DeepSeek registration and MCP stdio passed.");
+  console.log(all.length*3+" SDK queries, DeepSeek registration and MCP stdio passed.");
 }
 test().catch((e) => {
   console.error(e);

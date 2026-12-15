@@ -798,6 +798,94 @@ dialog:has(.challenge) {
     font-size: 11px;
   }
 }
+#popular .fieldLink,
+#field a,
+#connect section a:not(.primary),
+#promptPanel a {
+  color: var(--accent);
+  font-weight: 650;
+}
+#popular .fieldLink {
+  white-space: nowrap;
+}
+#platforms {
+  margin-bottom: 20px;
+  gap: 6px;
+}
+#platforms button {
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+}
+#platforms button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--deep);
+}
+#field {
+  padding: 34px 0;
+}
+#field .bridge {
+  grid-template-columns: 1.5fr 1fr;
+}
+#field p,
+#promptPanel p {
+  color: var(--muted);
+  margin: 14px 0 20px;
+}
+#playField {
+  padding: 0;
+  display: block;
+  width: 100%;
+  border: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#weight {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#leap {
+  touch-action: manipulation;
+}
+#field .tools,
+#connect .tools,
+#promptPanel .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#promptPanel {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#promptPanel textarea {
+  width: 100%;
+}
+#results > button {
+  margin: 5px 6px 5px 0;
+}
+@media (max-width: 850px) {
+  #field .bridge {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  #popular button:nth-of-type(4) {
+    display: none;
+  }
+  #platforms button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #field .bridge > div {
+    padding: 12px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .world a:before {
     animation: none;

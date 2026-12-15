@@ -65,6 +65,15 @@ const conceptRules = {
 function translate(input, dictionary) {
   const rules = {
     ...conceptRules,
+    doublejump: /(?:空中|半空|跳起来).{0,8}(?:再|还能|继续).{0,4}跳/,
+    walljump: /(?:贴|靠|蹬).{0,3}墙.{0,6}(?:反跳|弹开|弹起|往上跳)/,
+    wallslide: /(?:沿|贴).{0,3}墙.{0,6}(?:下滑|滑下|滑落)/,
+    dash: /(?:按一下|按键|按下).{0,9}(?:前冲|向前冲|冲出去|冲一小段|突进)/,
+    cooldown: /(?:用完|释放|冲刺后).{0,5}(?:要等|等|过).{0,4}秒.{0,8}(?:再|才能)/,
+    magnet: /(?:金币|星星|道具).{0,6}(?:飞向|吸到|吸过来|飞进|吸进)/,
+    gravity: /(?:掉|下落|下坠|落下).{0,4}(?:太慢|太飘|快点|快一些)/,
+    aircontrol: /(?:空中|跳起来|跳到半空).{0,6}(?:左右|转向|控制方向|改变方向)/,
+    camerabounds:/(?:镜头|相机).{0,7}(?:别|不要|不能).{0,4}(?:超出|露出|越过|跑出).{0,5}(?:关卡|世界|地图|边界)/,
     limit: /关节.{0,6}反折/,
     exposure:
       /(?:屋里|室内|暗处|洞里).{0,8}(?:外面|室外|亮处|洞外)|先.{0,4}(?:白|亮|黑).{0,9}(?:看清|恢复|适应)/,
@@ -140,6 +149,7 @@ function translate(input, dictionary) {
         continue;
       const index = part.toLowerCase().indexOf(phrase.toLowerCase());
       const preventsSymptom =
+        (term.id==="camerabounds" && /别|不要|不能/.test(part)&&/超出|露出|越过|跑出/.test(part))||
         (term.id === "safe" && /挡|遮/.test(part)) ||
         (term.id === "steer" && /别挤|不挤/.test(part)) ||
         (["ik", "limit", "root"].includes(term.id) &&

@@ -1,0 +1,17 @@
+// Single JSON request on stdin. Do not evaluate commands or read local project files.
+const api = require("./gamelex.js");
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data",chunk=>{
+  if(input.length+chunk.length>32000){
+    console.error("请求过长");process.exit(1)
+  }
+  input+=chunk;
+});
+process.stdin.on("end",()=>{
+  try{
+    const args=JSON.parse(input);
+    const name=Object.hasOwn(args,"query")?"gamelex_lookup":"gamelex_translate";
+    console.log(JSON.stringify(api.run(name,args)));
+  }catch(e){console.error("请传入有效的查词或翻译参数。");process.exitCode=1}
+});

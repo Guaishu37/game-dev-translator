@@ -12,7 +12,7 @@ with sync_playwright() as playwright:
     page.goto(Path('index.html').resolve().as_uri())
     cards = page.locator('.card')
     print(cards.count(), errors)
-    assert cards.count() == 150 and not errors
+    assert cards.count() == 180 and not errors
     page.wait_for_function("document.querySelector(\'.thumb canvas\').getContext(\'2d\').getImageData(2,2,1,1).data[3] > 0")
     page.screenshot(path='preview.png')
     animated = page.evaluate("""() => {
@@ -51,7 +51,7 @@ with sync_playwright() as playwright:
     page.keyboard.press('Escape')
     page.wait_for_selector('dialog',state='hidden')
     page.locator('.card a').first.click()
-    for i in range(150):
+    for i in range(180):
         assert page.locator('dialog').is_visible()
         slider = page.locator('#strength')
         slider.press('End')

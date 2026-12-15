@@ -18,6 +18,25 @@ with sync_playwright() as pw:
         assert p.url.endswith('/'+id)
         p.keyboard.press('Escape')
         p.wait_for_selector('dialog', state='hidden')
+    el('.fieldLink').click()
+    el('#playField').wait_for()
+    p.screenshot(path="test-field.png")
+    p.keyboard.press('Space')
+    p.wait_for_timeout(640)
+    p.keyboard.press('Space')
+    el('#result').get_by_text('已拿到星币',exact=False).wait_for()
+    el('#airJump').uncheck()
+    el('#weight').press("Home")
+    el('#playField').click()
+    el('#result').get_by_text('起跳 1 次',exact=False).wait_for()
+    el('#field a[href="#term/gravity"]').click()
+    p.keyboard.press("Escape")
+    p.wait_for_url("**/index.html#field")
+    for width in (320,390,840,1024):
+        p.set_viewport_size({"width":width,"height":800})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    p.set_viewport_size({"width":1360,"height":880})
+    el("#atlasLink").click()
     el('#quiz').click()
     correct = 0
     for i in range(5):
@@ -41,6 +60,18 @@ with sync_playwright() as pw:
     assert '暗角' in el('#brief').input_value()
     el('#wish').fill('背景虚一点，镜头不要晃')
     assert '建议验收' in el('#brief').input_value() and '避免使用镜头震动' in el('#brief').input_value()
+    el('#engine').select_option(label='Unity')
+    el('#codePrompt').click()
+    def prompt(): return el('#codeText').input_value()
+    assert 'Unity' in prompt() and '#term/dof' in prompt() and '排除 镜头震动' in prompt()
+    el('.result input').first.uncheck()
+    assert not el('#codeText').is_visible()
+    el('#codePrompt').click()
+    assert '#term/dof' not in prompt() and '#term/shake' in prompt()
+    el('#brief').fill('保留我的修改')
+    el('#codePrompt').click()
+    assert '保留我的修改' in prompt()
+    el('#copyCode').click()
     el('#visionLink').click()
     el('#file').set_input_files('preview.png')
     p.wait_for_function("document.getElementById('scanNote').textContent.includes('已检查')")
@@ -90,6 +121,11 @@ with sync_playwright() as pw:
     el('#toolName').select_option('gamelex_lookup')
     assert json.loads(el('#toolOutput').inner_text())['matches'][0]['id']=='ik'
     p.screenshot(path='test-connect.png')
+    for tab in ('dsh','editor','doubao'):
+        el(f'[data-platform="{tab}"]').click()
+        assert el('#'+tab).is_visible()
+        for link in el('#'+tab+' a[download]').all():
+            assert Path(link.get_attribute('href')).is_file()
     for target in ('connect','vision','translate','atlas'):
         el('#'+target+'Link').click()
         p.wait_for_url('**/index.html#'+target)

@@ -3,7 +3,7 @@ const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const categories = ["全部", ...new Set(terms.map((q) => q.category))];
 const featured =
-  "bloom bone volume particle dof ik trail rough shake nav rim hitstop".split(
+  "bloom bone volume particle dof ik trail doublejump rough shake nav rim hitstop".split(
     " ",
   );
 const ordered = [
@@ -412,7 +412,9 @@ function route() {
     return;
   }
   if (modal.open) modal.close();
-  const next = ["translate", "vision", "connect", "saved"].includes(hash)
+  const next = ["translate", "vision", "connect", "field", "saved"].includes(
+    hash,
+  )
     ? hash
     : "atlas";
   if (next !== mode) {
@@ -426,9 +428,13 @@ function route() {
   $("hero").hidden = mode !== "atlas";
   $("vision").hidden = mode !== "vision";
   $("connect").hidden = mode !== "connect";
+  $("field").hidden = mode !== "field";
   if (mode !== "vision") $("media").querySelector("video")?.pause();
   $("library").hidden =
-    mode === "translate" || mode === "vision" || mode === "connect";
+    mode === "translate" ||
+    mode === "vision" ||
+    mode === "connect" ||
+    mode === "field";
   $("translator").hidden = mode !== "translate";
   if (!$("library").hidden) render();
 }
@@ -563,8 +569,49 @@ function analyze() {
   $("copyBrief").onclick = () => copy($("brief").value);
   $("copyBrief").insertAdjacentHTML(
     "afterend",
-    '<button id="export">下载 Markdown</button>',
+    '<button id="export">下载 Markdown</button><button class="primary" id="codePrompt">生成 AI 编程提示词</button><div id="promptPanel" hidden><p>按当前草稿生成，可修改后复制到豆包或其他编程助手。内容不会自动发送。</p><textarea id="codeText" aria-label="AI 编程提示词" rows="10"></textarea><div class="tools"><button class="primary" id="copyCode">复制提示词</button><a href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">打开豆包 ↗</a></div></div>',
   );
+  $("codePrompt").onclick = () => {
+    const checked = Array.from(
+      area.querySelectorAll("input:checked"),
+      (b) => results[b.value],
+    );
+    const engine = $("engine").selectedIndex;
+    const notes = checked.map(
+      ({ term, negative }) =>
+        (negative ? "排除 " : "候选 ") +
+        term.zh +
+        " · " +
+        term.en +
+        "　" +
+        term.summary +
+        " https://guaishu37.github.io/game-dev-translator/#term/" +
+        term.id,
+    );
+    let draft = $("brief").value;
+    if (!$("brief").dataset.edited && checked.length !== results.length)
+      draft = draft.slice(("原始描述「" + text + "」\n").length);
+    $("codeText").value = [
+      "请帮我实现一段游戏效果。" +
+        (engine
+          ? "目标引擎为 " + $("engine").value + "。"
+          : "请先确认引擎和版本。"),
+      "以草稿为准，原话仅作背景。不要擅自添加效果。排除项不能实现，要求冲突或信息不足时先提问。",
+      draft.trim(),
+      notes.join("\n"),
+      "先检查现有项目结构，说明需要改哪些文件、组件和参数，再给出最小可运行实现及挂载步骤。不要假定检索词就是当前版本的 API。最后给出复现步骤、预期结果和边界测试。",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    $("promptPanel").hidden = false;
+    $("codeText").focus();
+  };
+  $("copyCode").onclick = () => copy($("codeText").value);
+  const stale = () => ($("promptPanel").hidden = true);
+  $("brief").addEventListener("input", stale);
+  area.oninput = (e) => {
+    if (e.target.matches("select,input")) stale();
+  };
   $("export").onclick = () =>
     downloadText(
       "GameLex.md",
@@ -645,6 +692,14 @@ $("voice").onclick = () => {
 };
 render();
 initAdventure();
+$("copyDb").onclick = () => copy($("dbExample").innerText.trim());
+for (const button of $("platforms").children)
+  button.onclick = () => {
+    for (const b of $("platforms").children) {
+      b.setAttribute("aria-pressed", String(b === button));
+      $(b.dataset.platform).hidden = b !== button;
+    }
+  };
 $("promptCopy").onclick = () => copy($("promptText").innerText.trim());
 function runExample(event) {
   event?.preventDefault();

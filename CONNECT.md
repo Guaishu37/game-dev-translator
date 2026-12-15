@@ -2,7 +2,40 @@
 
 把“脚底应该贴住台阶”“人物冲刺时有一道蓝光”这样的描述转成专业术语，附交互演示与 Unity、Unreal、Godot 检索词。词库与匹配规则随包提供，无需构建或单独配置 API 密钥。
 
-[下载插件包](https://guaishu37.github.io/game-dev-translator/gamelex-dsh.zip) · [直接试用](https://guaishu37.github.io/game-dev-translator/#connect) · [浏览图鉴](https://guaishu37.github.io/game-dev-translator/)
+[下载 DeepSeek 插件包](https://guaishu37.github.io/game-dev-translator/gamelex-dsh.zip) · [直接试用](https://guaishu37.github.io/game-dev-translator/#connect) · [浏览图鉴](https://guaishu37.github.io/game-dev-translator/)
+
+<a id="doubao"></a>
+## 豆包
+
+**先试一句**　打开[黑话翻译器](https://guaishu37.github.io/game-dev-translator/#translate)，输入自己的话，核对排除项，生成并复制 AI 编程提示词，粘贴到[豆包](https://www.doubao.com/)。复制提示词无需安装。网页不会把输入发给豆包。
+
+**需要随时查阅全部词条时，选一种安装方式。**
+
+1. [下载独立技能包](https://guaishu37.github.io/game-dev-translator/gamelex-skill.zip)。在支持 ZIP 技能导入的客户端选择这个文件，根目录含 SKILL.md。若客户端没有该入口，可走下面的个人插件路径。
+2. [下载完整个人插件包](https://guaishu37.github.io/game-dev-translator/gamelex-doubao.zip)。使用 Node.js 22.13 或更高版本和[豆包官方 CLI](https://open.doubao.com/document/plugin-docs-center/build/prepare-dev-env-dbx-cli.md)。以下以 Windows PowerShell 为例，在下载目录操作，首次创建请使用空闲的文件夹名称。
+
+```powershell
+npm install -g @doubao-dev/cli
+dbx auth login
+dbx init gamelex-doubao --source personal
+Expand-Archive -LiteralPath .\gamelex-doubao.zip -DestinationPath .\gamelex-doubao -Force
+dbx upload --source personal --cwd .\gamelex-doubao
+dbx status --cwd .\gamelex-doubao --json
+```
+
+个人上传会把插件保存到当前登录账号生效。检查 bound 为 true、本地与远端版本一致、localDirty 为 false。平台版本独立于本仓库版本。保留本地工程用于后续更新，不要分享 project.json、登录信息或授权码。更新已有工程前检查本地修改及云端版本，避免覆盖自己的改动。本项目未上架豆包商店。
+
+新建对话时可以这样试用。
+
+> 请用译游查“空中再跳一次，金币飞过来，镜头不要晃”，列出 Unity 对应词、排除项和每个效果的译游演示链接。
+
+预期包含[二段跳](https://guaishu37.github.io/game-dev-translator/#term/doublejump)、[拾取吸附](https://guaishu37.github.io/game-dev-translator/#term/magnet)，并排除镜头震动。没有看到译游的链接时，确认当前账号和对话是否可用此插件。个人区同步与模型实际选用技能需要分别验证。
+
+两种包都附分类资料与本地脚本。宿主允许时可从技能根目录运行 `node scripts/query.cjs`，用标准输入传入 `{"query":"IK"}` 或 `{"text":"镜头不要晃","engine":"Unity"}`。不能执行脚本时由模型查阅附件，答案可能有差异。格式参考[插件结构](https://open.doubao.com/document/plugin-docs-center/build/mcp-server-development/plugin-development-spec/plugin-structure-and-configuration.md)和[独立技能规范](https://open.doubao.com/document/doubao-developer-guide/skill-development-specification.md)。
+
+## 游戏编辑器
+
+[下载 Unity 和虚幻编辑器工具](https://guaishu37.github.io/game-dev-translator/gamelex-editors.zip) · [查看预览版说明](https://github.com/Guaishu37/game-dev-translator/blob/main/EDITORS.md)
 
 ## DeepSeek Harness 桌面端
 
@@ -45,6 +78,6 @@ console.log(api.lookup("IK").matches[0].demo);
 
 ## 范围与验证
 
-- 词库包含 150 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
+- 词库包含 180 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
 - 插件本身不读取工作区、联网或写入数据。宿主和模型服务可能传输对话和工具结果。打开演示链接会访问图鉴网站。图片和视频反查仅在网页中本地运行。
 - 在完整源码目录运行 `npm test` 可验证词库、SDK、插件导出与 MCP 子进程通信。原生工具按 [Harness 工具文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/tool.md) 和本机 0.3.0-rc.2 接口实现。MCP 参考 [初始化](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) 与 [工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。

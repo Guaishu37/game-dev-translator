@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="logo.svg?v=3" />
     <link rel="stylesheet" href="compare.css?v=2" />
-    <link rel="stylesheet" href="quest.css?v=3" />
+    <link rel="stylesheet" href="quest.css?v=4" />
   </head>
   <body>
     <header>
@@ -71,7 +71,8 @@
           </form>
           <div id="popular">
             热门搜索 <button>光照</button><button>骨骼</button
-            ><button>景深</button><button>拖尾</button><button>打击感</button>
+            ><button>景深</button><button>拖尾</button
+            ><a class="fieldLink" href="#field">★ 跳跃挑战</a>
           </div>
         </div>
       </section>
@@ -137,29 +138,125 @@
           <div id="clues"></div>
         </div>
       </section>
+      <section id="field" hidden>
+        <div class="eyebrow">FIELD QUEST　/　01</div>
+        <h1>星跃峡谷</h1>
+        <p>越过断崖，收集星币。点击画面或按空格起跳，接近最高点时再跳一次。</p>
+        <div class="bridge">
+          <div>
+            <button id="playField" aria-label="起跳或在空中再跳一次">
+              <canvas id="stage" width="960" height="520"></canvas>
+            </button>
+            <p id="result" role="status"></p>
+            <div class="tools">
+              <button id="leap" class="primary">起跳</button
+              ><button id="restart">重新开始</button>
+            </div>
+          </div>
+          <div>
+            <h2>改一条规则，试试手感</h2>
+            <p>
+              <label for="weight"
+                >重力加速度　<output id="weightValue"></output
+              ></label>
+              <input
+                id="weight"
+                type="range"
+                min="260"
+                max="600"
+                value="400"
+                step="20"
+              />
+            </p>
+            <label
+              ><input type="checkbox" id="airJump" checked /> 允许二段跳</label
+            >
+            <p>
+              关掉二段跳，试试只靠一次起跳能不能过关。把重力调小，比较落点。修改规则会回到起点。
+            </p>
+            <div class="tools">
+              <a href="#term/gravity">重力加速度 ↗</a>
+              <a href="#term/doublejump">二段跳 ↗</a>
+              <a href="#term/pickup">拾取半径 ↗</a>
+            </div>
+            <p><a href="#atlas">← 返回图鉴</a></p>
+          </div>
+        </div>
+      </section>
       <section id="connect" hidden>
         <div class="eyebrow">GAMELEX TOOLS</div>
         <h1>插件接入</h1>
-        <p>
-          在 DeepSeek Harness
-          或其他工具中查词、拆解游戏效果，随时回到图鉴看演示。
-        </p>
+        <p>把 180 个术语带进你常用的对话和游戏编辑器。</p>
         <div class="bridge">
           <div>
-            <h2>DeepSeek Harness</h2>
-            <p>
-              解压插件包到一个长期保留的文件夹。在桌面端打开「插件」，在「添加插件」旁的菜单选择「安装第三方插件」，输入包含
-              package.json 的文件夹路径。安装并启用后，新建对话试试。
-            </p>
-            <div class="tools">
-              <a class="primary" href="gamelex-dsh.zip" download>下载插件包 ↓</a
-              ><button id="promptCopy">复制试用提示词</button>
+            <div id="platforms" class="tools" aria-label="选择平台">
+              <button aria-pressed="true" data-platform="doubao">豆包</button>
+              <button aria-pressed="false" data-platform="dsh">DeepSeek</button>
+              <button aria-pressed="false" data-platform="editor">
+                游戏编辑器
+              </button>
             </div>
-            <blockquote id="promptText">
-              请用 gamelex_translate
-              把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语，再用
-              gamelex_lookup 解释拖尾，附演示链接。
-            </blockquote>
+            <section id="doubao">
+              <h2>豆包 · 译游技能</h2>
+              <p>
+                先试一句。复制下方文字，粘到豆包对话即可。想让豆包随时查阅词库，可在支持导入技能的客户端选择技能包。
+              </p>
+              <blockquote id="dbExample">
+                请拆解这句游戏需求“角色跳起来后还能再跳一次，靠近金币时它会飞过来，镜头不要晃”。用通俗中文解释二段跳、拾取吸附，列出
+                Unity 检索词和验收方法，保留排除项。参考译游
+                https://guaishu37.github.io/game-dev-translator/#term/doublejump
+              </blockquote>
+              <div class="tools">
+                <button class="primary" id="copyDb">复制示例</button
+                ><a
+                  href="https://www.doubao.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >打开豆包 ↗</a
+                >
+              </div>
+              <p><a href="#translate">用自己的描述生成编程提示词 →</a></p>
+              <div class="tools">
+                <a href="gamelex-skill.zip" download>独立技能包 ↓</a
+                ><a href="gamelex-doubao.zip" download>个人插件包 ↓</a>
+              </div>
+              <p>
+                两种包任选一种。个人插件需用豆包官方 dbx
+                工具登录并安装，尚未上架商店。<a
+                  href="https://github.com/Guaishu37/game-dev-translator/blob/main/CONNECT.md#doubao"
+                  >安装步骤 ↗</a
+                >
+              </p>
+            </section>
+            <section id="editor" hidden>
+              <h2>Unity / Unreal Engine</h2>
+              <p>
+                预览版 · 在编辑器里查中英文名，跳转到交互演示。Unity 复制 Assets
+                目录后打开 Tools → GameLex。虚幻启用 Python Editor Script Plugin
+                后运行 gamelex_unreal.py。
+              </p>
+              <a class="primary" href="gamelex-editors.zip" download
+                >下载编辑器工具 ↓</a
+              >
+              <p>内含安装说明。请先在空项目验证。</p>
+            </section>
+            <section id="dsh" hidden>
+              <h2>DeepSeek Harness</h2>
+              <p>
+                解压插件包到一个长期保留的文件夹。在桌面端打开「插件」，在「添加插件」旁的菜单选择「安装第三方插件」，输入包含
+                package.json 的文件夹路径。安装并启用后，新建对话试试。
+              </p>
+              <div class="tools">
+                <a class="primary" href="gamelex-dsh.zip" download
+                  >下载插件包 ↓</a
+                ><button id="promptCopy">复制试用提示词</button>
+              </div>
+              <blockquote id="promptText">
+                请用 gamelex_translate
+                把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语，再用
+                gamelex_lookup 解释拖尾，附演示链接。
+              </blockquote>
+            </section>
             <details>
               <summary>其他客户端 · MCP</summary>
               <p>
@@ -227,16 +324,18 @@ api.describe("背景虚一点", "Unity")</pre
     </main>
     <dialog id="modal" aria-labelledby="title"></dialog>
     <div role="status" id="toast"></div>
-    <script src="terms.js?v=2"></script>
-    <script src="translate.js?v=3"></script>
-    <script src="art.js?v=2"></script>
+    <script src="terms.js?v=4"></script>
+    <script src="translate.js?v=4"></script>
+    <script src="art.js?v=4"></script>
     <script src="models.js"></script>
     <script src="diagrams.js?v=2"></script>
-    <script src="compare.js?v=3"></script>
+    <script src="platform.js"></script>
+    <script src="compare.js?v=4"></script>
     <script src="gamelex.js"></script>
     <script src="icons.js"></script>
     <script src="adventure.js"></script>
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=4"></script>
     <script src="scan.js"></script>
+    <script src="field.js"></script>
   </body>
 </html>

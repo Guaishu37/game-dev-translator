@@ -165,6 +165,44 @@ echo|回声|Echo|延迟重复/重复几遍/一声一声/山谷回音|原声之�
 doppler|多普勒效应|Doppler Effect|经过时音调/靠近音调变高/车辆呼啸而过/多普勒|接近时听到的音调升高，远离时降低。|声源与听者沿连线的相对运动会改变接收频率。波前在运动方向更密集，这与单纯改变音量有区别。|提高声源向右的速度，观察右侧波峰的间距。|声源速度|Audio Source · Doppler Level|Doppler Sound Node|AudioStreamPlayer3D · Doppler
 duck|音量闪避|Audio Ducking|自动压低音乐/说话时音乐变小/对白压低/音乐让位|对白响起时暂时降低背景音乐。|以一个声道的电平或事件控制另一声道增益。起效和释放太快会产生抽吸感，太慢则可能盖住对白开头。|让上方对白出现时，下方背景声的音量包络下降。|压低幅度|Audio Mixer · Duck Volume|Submix Dynamics Processor|AudioEffectCompressor · Sidechain
 lowpass|低通滤波|Low Pass Filter|隔墙的声音/水下声音/声音发闷/高频削弱/低通滤波器|让低频通过，把高频逐渐压低。|截止频率越低，保留的高频越少。常用于表现隔墙或潜水，距离音量衰减与频率变化应单独控制。图中从左到右频率升高。|降低截止频率，观察右侧高频柱逐步下降。|截止频率|Audio Low Pass Filter|Low Pass Filter Frequency|AudioEffectLowPassFilter
+# 物理与交互
+gravity|重力加速度|Gravity|下坠速度/下落快一点/往下掉得快/重力大小/下落太飘|持续向下改变速度，决定角色升到多高、多久落回地面。|起跳速度相同，重力越大，顶点越低，滞空越短。用固定步长累加速度后再更新位置；如果另设下落倍率，顶点后两段轨迹将不再对称。|保持起跳速度不变，增加重力，对照顶点和落地位置。|重力强度|Rigidbody2D · Gravity Scale|Character Movement · Gravity Scale|CharacterBody2D · gravity
+doublejump|二段跳|Double Jump|再跳一次/空中再跳/空中还能跳/连跳两次/两段跳|角色离开地面后，还能在空中再次起跳。|第二次按键通常重新赋予上升速度并消耗剩余次数。落地后重置次数；长按一次不能每帧重新触发。触发过晚可能已经落地。|拖动第二次起跳的时机，比较高度和能到达的距离。|再次起跳时机|Input Action · Jump Count|Character · Jump Max Count|CharacterBody2D · jump counter
+wallslide|滑墙|Wall Slide|贴墙慢慢滑/贴着墙滑/墙上缓慢下滑/贴墙下滑|角色在空中贴着墙时缓慢下落。|检测侧面接触和下落状态，限制向下的速度。离墙时撤销限制。只在下落时生效，可以避免在上升时突然减速。|逐步放开限速，让贴墙下落更快。|下滑限速|Physics2D · Raycast|Character Movement · Max Fall Speed / 自定义逻辑|is_on_wall() · velocity
+walljump|蹬墙跳|Wall Jump|踩墙反跳/墙跳/蹬墙起跳/从墙上跳开/蹬着墙跳|贴墙时起跳，角色向上并远离墙壁。|用墙面法线确定弹离方向，再叠加向上的初速度。短时间内限制反向控制可以减少角色立刻重新贴回原墙的情况。|保持向上速度不变，改变离墙方向的水平速度。|弹离速度|RaycastHit2D.normal · velocity|Hit Normal · Launch Character|get_wall_normal() · velocity
+dash|冲刺位移|Dash|瞬间冲出/向前冲一段/按一下往前窜/闪身冲出/突进一段/往前冲一小段|按下按钮后，角色在短时间内沿指定方向快速移动一段距离。|用持续时间与速度一起控制位移，结束后恢复正常操控。高速移动前还需检查路径碰撞。拖尾是可选的视觉反馈，无敌时间需要单独设计。|让角色短促前冲，再恢复原本的步速。|冲刺距离|CharacterController.Move|Character Movement · Root Motion Source|CharacterBody2D · move_and_slide
+accel|移动加速|Acceleration|起步慢/慢慢加速/越跑越快/逐渐提速|从静止到最高速度需要一段时间。|每个时间步让速度向目标接近，变化量受加速度限制。加速度越大，越快达到上限；上限不变时，长距离匀速跑的速度相同。|用同样时间起跑，比较第一个半秒走了多远。|加速度|Mathf.MoveTowards|Character Movement · Max Acceleration|move_toward
+brake|刹车减速|Braking Deceleration|松手滑行/松手还往前/松开还会滑/松开就停/跑步惯性|松开方向后，速度逐渐降到零。|没有移动输入时，按减速度抵消已有速度。固定减速度越大，停止距离越短。地面摩擦和空中控制可能另行影响结果。|在白线处松开方向，观察还能滑行多远。|制动强度|Mathf.MoveTowards · velocity|Braking Deceleration Walking|move_toward · velocity
+aircontrol|空中控制|Air Control|空中改方向/空中转向/跳起来还能往回/空中调整方向|角色在空中也能受方向输入影响。|将横向输入转换为有限的空中加速度，保留独立的竖直速度。调整控制强度可以改变落点，却不必改变跳跃高度。|跳到一半再按向右，观察落点偏移。|空中加速度|CharacterController.Move|Character Movement · Air Control|CharacterBody2D · velocity.x
+oneway|单向平台|One-Way Platform|从下面穿上去/单向碰撞/从下往上穿/穿过平台落在上面|从下面可以跳穿，落下时可以站住。|检查上一帧脚底与平台上表面的关系、接触法线和相对速度。只对自上而下的有效接触阻挡；主动下穿时可短暂忽略该平台。|移动平台的高度，观察能否先穿过再站稳。|平台高度|Platform Effector 2D|Collision Response · 自定义穿越判断|CollisionShape2D · one_way_collision
+movingplatform|移动平台|Moving Platform|跟着平台走/跟着电梯走/站在移动的台子/来回移动的平台|承载角色的平台自身也在移动。|记录接触的平台和本帧位移，将其叠加到站立角色的移动中。离开平台时应明确是否继承平台速度，避免重复累加。|让平台左右往返，角色保持在平台中心。|往返范围|Rigidbody.MovePosition|Movement Base · Moving Platform|AnimatableBody2D
+# 场景与逻辑
+cooldown|冷却时间|Cooldown|技能冷却/隔几秒才能/用完要等/冷却好了/CD时间|执行动作后，要等一段时间才能再次使用。|记录下一次可用时刻，收到输入时先比较时间。界面显示的剩余量要和实际判定使用相同的时钟，否则暂停后可能不同步。|延长等待时间，观察圆环重新填满的速度。|等待时长|Time.time · Timer|Gameplay Ability · Cooldown|Timer · time_left
+checkpoint|检查点|Checkpoint|存档点/复活点/从最近的旗子/掉下去从中间重来|记录最近激活的位置，失败后从那里继续。|进入区域后保存稳定标识和安全站位。是否跨会话保存需另设规则；重生时还要处理速度和临时状态。|改变旗子位置，比较跌落后回到哪里。|旗子位置|OnTriggerEnter · Spawn Point|Player Start · SaveGame|Area2D · Marker2D
+pickup|拾取半径|Pickup Radius|自动捡/走近捡起/靠近自动收集/自动拾取|进入指定范围时收集附近的物品。|可比较距离平方与半径平方，或使用触发区域。每件物品只结算一次。角色隔着墙时是否允许拾取需额外判断。|扩大感应圈，观察哪些星点进入拾取范围。|感应半径|Physics.OverlapSphere|Sphere Collision · Overlap|Area2D · CircleShape2D
+magnet|拾取吸附|Pickup Magnet|金币飞过来/金币吸过来/吸金币/自动吸到身上/道具飞向玩家|附近的物品会主动飞向角色。|进入吸附范围后不断更新目标方向，靠近后才结算。感应半径决定何时启动，飞行速度决定多久到达，二者可分开设置。|保持范围不变，观察金币飞到角色身边要多久。|吸附速度|Vector3.MoveTowards|VInterp To Constant|Vector2.move_toward
+stamina|体力消耗|Stamina|耐力条/跑久了没力气/体力条/耐力耗尽|持续奔跑等动作消耗可恢复的资源。|按时间扣除体力并限制上下界。消耗到零时退出动作，恢复到启动阈值后再允许进入，可以避免状态在零点附近来回切换。|在同样的时间内跑动，比较剩余体力和耗尽位置。|每秒消耗|Time.deltaTime · Slider|Gameplay Attribute · Stamina|_physics_process · Range
+waypoint|路径点|Waypoint|路线节点/依次经过几个点/沿指定路线走/路标点|用一串空间位置指定需要经过的地点。|把当前点作为目标，进入容差范围后换到下一点。路径点只规定途经地点，不会自动保证点之间没有障碍物。|抬高中途的路径点，观察行走路线如何改变。|中间点高度|Transform · MoveTowards|Target Point|Marker2D · Path2D
+# 镜头与后期
+camerabounds|镜头边界|Camera Bounds|镜头不出地图/镜头不要超出地图/相机限制范围/看不到地图外|相机跟到场景边缘就停止，防止露出地图外的空白。|用可视区域的一半尺寸收缩关卡边界，再限制相机中心。改变缩放或屏幕比例后要重新计算；地图过小时可将镜头居中。|把角色移向地图右端，观察取景框先停止而角色继续走。|角色位置|Cinemachine Confiner 2D|Camera Location · Clamp|Camera2D · limit_right
+pan|镜头横移|Camera Truck|镜头平移/镜头左右移动/镜头向右移/水平运镜|相机沿自身的水平方向平移，保持朝向不变。|移动相机位置会让近物比远物产生更大的屏幕位移。与原地转动镜头不同，横移还能看到遮挡物后面原本不可见的区域。|向右移动相机，比较前后两排立柱的相对位置。|横移距离|Transform.Translate · Space.Self|Camera Rig Rail|Camera3D · translate_object_local
+zoom|正交缩放|Orthographic Zoom|正交缩放镜头/2D放大地图/俯视图放大/正交相机拉近|改变正交相机看到的范围，让画面等比例放大或缩小。|正交投影下，同样大小的物体不会随距离变小。缩小可视范围会统一放大所有对象，视野边缘也会裁掉更多内容。|放大地图，检查近处和远处的标记是否同时变大。|放大倍数|Camera.orthographicSize|Camera · Ortho Width|Camera2D.zoom
+# 骨骼与动画
+pivot|旋转支点|Pivot Point|旋转中心/围绕一端转/轴心点/枢轴点|决定物体转动时固定不动的那个位置。|在局部坐标中先把支点移到原点，旋转后再移回。相同的角度变化，支点在中心和在端部会产生完全不同的运动轨迹。|把支点从木板一端移到中央，再观察两端画出的弧线。|支点位置|Sprite Editor · Pivot|Actor Pivot Offset / Scene Component|Node2D · pivot parent
+loop|循环动画|Animation Loop|动作循环/无缝循环/动作反复播放/动画循环|一段动作播放到末尾后从头继续。|用周期内的时间采样姿态。若首尾姿态或速度对不上，接缝处会有明显跳变。重复边界帧还可能让接缝停一拍。|改变循环周期，检查小球回到起点是否连贯。|循环周期|Animation Clip · Loop Time|Animation Sequence · Loop Animation|Animation · loop_mode
+pingpong|往返播放|Ping Pong|来回播放/播完倒放/正放倒放/往复动画|动作播放到末尾后沿原轨迹反向返回。|把时间映射成上升再下降的三角波即可往返。端点处直接翻转速度会显得突兀，需要柔和转向时可给进度加入缓动。|改变行程，观察到达端点后是否沿原路返回。|往返距离|Mathf.PingPong|Timeline · Reverse|Animation · LOOP_PINGPONG
+# 界面与音频
+fade|淡入淡出|Fade|渐隐渐显/画面慢慢变黑/黑屏过渡/画面逐渐变黑|逐渐遮住画面或让画面逐渐显露。|用全屏覆盖层调节透明度。换场景时可在完全遮住后切换内容，再让覆盖层变透明；遮挡本身不会暂停输入和游戏逻辑。|拖动滑杆，在清晰画面和全黑之间过渡。|遮罩不透明度|CanvasGroup.alpha|Start Camera Fade|ColorRect · modulate
+radial|环形进度|Radial Progress|圆形倒计时/圆环进度/转圈读条/扇形倒计时|用扫过的角度来显示进度。|先把当前数值归一化到零至一，再映射到一整圈。扫过方向、起始角度、填充或清空需要与用户预期一致。|将进度从空调到满，观察起点与填充方向。|完成比例|Image · Radial 360|UI Material · Radial Gradient|TextureProgressBar · FILL_CLOCKWISE
+damagebar|延迟扣血条|Delayed Health Bar|掉血慢慢追上/血条白条/血条缓慢减少/血条残影|数值立即减少，后面一条颜色较浅的进度稍后追上。|同时绘制真实值与展示值两层。真实值即时刷新，展示层先保持再追赶。连续变化时从当前展示值继续，避免回跳。|延长后层追赶前的等待，观察两层之间的间距。|追赶延迟|UI Image · fillAmount|UMG · Progress Bar Percent|ProgressBar · Tween
+panning|立体声声像|Stereo Panning|左耳响/右耳响/声音从左到右/左右声道平衡|改变左右声道的相对音量，让声音偏向一侧。|常用等功率声像曲线，左右增益分别跟随余弦与正弦。它只能模拟横向位置，不能单独表达前后距离。图中显示增益，不播放声音。|把声源从左边移向右边，观察两列电平的变化。|左右位置|AudioSource.panStereo|Audio Component · Panning|AudioEffectPanner
+# 材质与渲染
+tiling|纹理平铺|Texture Tiling|贴图重复/纹理重复/地砖密度/缩小贴图花纹|让一张贴图在表面重复多次。|缩放纹理坐标并启用重复采样。相同面积内重复次数越多，单块纹样越小。贴图边缘不连续时会看到接缝。|提高重复次数，观察固定平面上的棋盘格变密。|重复次数|Material · Tiling|TextureCoordinate · UTiling|UV1 Scale · Repeat
+scrolluv|纹理滚动|UV Scrolling|贴图流动/传送带纹理/水面向前流/纹理滚动速度|让表面图案沿一个方向移动，物体本身保持原位。|对纹理坐标加上随时间变化的偏移量，循环采样就能模拟传送带或水流。这个效果不会让碰撞体跟着移动。|改变带面滚动速度，观察两端的位置是否固定。|滚动速度|Shader Graph · Time + Tiling And Offset|Panner|CanvasItem shader · UV + TIME
+# 特效与反馈
+pulse|呼吸发光|Pulsing Glow|忽明忽暗地发光/呼吸灯/亮度有节奏地变化/一明一暗|让亮度有规律地增强和减弱。|把周期函数映射到指定的最暗和最亮值，驱动发光强度。它改变的是亮度随时间的曲线，向周围扩散的光晕可另调辉光。|减慢呼吸频率，观察发亮和回落所需时间。|呼吸周期|Shader Graph · Sine + Time|Material · Sine + Time|Shader · sin(TIME)
+# 光照与阴影
+daynight|昼夜循环|Day Night Cycle|日夜变化/白天变黑夜/昼夜交替/太阳东升西落|让太阳位置、光照与天空颜色随一天中的时间变化。|将一天的进度映射到太阳高度与方位，随之调整方向光与环境亮度。夜间可再加入月光。天体位置和颜色变化可以分开创作。|拖动时间从午夜经过正午再到夜晚，比较天空和受光面的亮度。|一天的时间|Directional Light · Rotation|Directional Light · Sky Atmosphere|DirectionalLight3D · WorldEnvironment
 `.trim();
 let category;
 const terms = [];

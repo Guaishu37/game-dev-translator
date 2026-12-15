@@ -38,7 +38,18 @@ fsm patrol vision nav steer
 cull occlusion stream lod
 budget tick draw overdraw
 audio reverb echo doppler lowpass duck
-anchor nine safe progress tooltip`
+anchor nine safe progress tooltip
+gravity doublejump jump walljump wallslide aircontrol
+oneway movingplatform checkpoint coyote buffer
+dash accel brake aircontrol stamina cooldown
+pickup magnet waypoint nav
+camerabounds pan zoom ortho
+pivot loop pingpong key
+fade radial damagebar progress
+panning audio doppler
+tiling scrolluv uv
+pulse bloom emission
+daynight sun sky`
   .split("\n")
   .map((s) => s.split(" "));
 function related(t) {

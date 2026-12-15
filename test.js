@@ -23,6 +23,14 @@ for (const t of terms) {
   for (const key of [t.zh, t.en]) assert.deepEqual(ids(key), [t.id], key);
 }
 const cases = [
+["角色在半空还能再跳一下",["doublejump"]],
+["贴着墙慢慢滑下来，蹬着墙往上跳",["wallslide","walljump"]],
+["金币从旁边飞向玩家",["magnet"]],
+["镜头别露出地图外面",["camerabounds"]],
+["按一下就向前冲，冲刺后等两秒才能再用",["dash","cooldown"]],
+["从下面穿上去，空中改变方向",["oneway","aircontrol"]],
+["呼吸灯，昼夜交替",["pulse","daynight"]],
+["落下太慢，不要二段跳",["gravity","!doublejump"]],
   ["镜头不要抖，背景要虚一点", ["!shake", "dof"]],
   ["背景不要糊，镜头轻轻晃一下", ["!dof", "shake"]],
   ["给我电影感", []],
