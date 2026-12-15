@@ -16,8 +16,10 @@ namespace GameLex
             public string id = "", zh = "", en = "", summary = "", detail = "", engine = "", search = "";
         }
 
+        private const int PageSize = 40;
         private Entry[] entries;
         private string query = "", error;
+        private bool showAll;
         private Vector2 scroll;
 
         [MenuItem("Tools/GameLex")]
@@ -26,18 +28,38 @@ namespace GameLex
             GetWindow<GameLexWindow>("译游 GameLex").Show();
         }
 
+        private string ResolveCatalogPath()
+        {
+            MonoScript script = MonoScript.FromScriptableObject(this);
+            if (script != null)
+            {
+                string scriptPath = AssetDatabase.GetAssetPath(script);
+                if (!string.IsNullOrEmpty(scriptPath))
+                {
+                    string projectRoot = Path.GetDirectoryName(Application.dataPath);
+                    string dir = Path.GetDirectoryName(scriptPath);
+                    if (!string.IsNullOrEmpty(projectRoot) && !string.IsNullOrEmpty(dir))
+                    {
+                        string candidate = Path.Combine(projectRoot, dir, "GameLex.json");
+                        if (File.Exists(candidate)) return candidate;
+                    }
+                }
+            }
+            return Path.Combine(Application.dataPath, "Editor/GameLex/GameLex.json");
+        }
+
         private void OnEnable()
         {
             try
             {
-                string path = Path.Combine(Application.dataPath, "Editor/GameLex/GameLex.json");
+                string path = ResolveCatalogPath();
                 entries = JsonUtility.FromJson<Catalog>(File.ReadAllText(path, Encoding.UTF8)).entries;
                 if (entries == null || entries.Length == 0) throw new InvalidDataException();
                 error = null;
             }
             catch (Exception)
             {
-                error = "无法读取 Assets/Editor/GameLex/GameLex.json。请检查安装位置和词库版本。";
+                error = "无法读取 GameLex.json。请确认它与 GameLexWindow.cs 位于同一目录（默认 Assets/Editor/GameLex/）。";
             }
         }
 
@@ -50,17 +72,20 @@ namespace GameLex
                 return;
             }
             string next = EditorGUILayout.TextField("搜中英文名或别名", query);
-            if (next != query) { scroll = Vector2.zero; query = next; }
+            if (next != query) { scroll = Vector2.zero; showAll = false; query = next; }
             string needle = query.Trim();
-            int count = 0;
+            int total = 0, shown = 0;
+            int limit = showAll ? int.MaxValue : PageSize;
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (Entry term in entries)
             {
                 if (term.search.IndexOf(needle, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                count++;
+                total++;
+                if (shown >= limit) continue;
+                shown++;
                 EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                 GUILayout.Label(term.zh + " · " + term.en, EditorStyles.boldLabel);
-                GUILayout.Label(term.summary + term.detail, EditorStyles.wordWrappedLabel);
+                GUILayout.Label(term.summary + "\n" + term.detail, EditorStyles.wordWrappedLabel);
                 GUILayout.Label(term.engine, EditorStyles.wordWrappedLabel);
                 EditorGUILayout.BeginHorizontal();
                 if (GUILayout.Button("复制 Unity 检索词")) EditorGUIUtility.systemCopyBuffer = term.engine;
@@ -69,7 +94,12 @@ namespace GameLex
                 EditorGUILayout.EndHorizontal();
                 EditorGUILayout.EndVertical();
             }
-            if (count == 0) GUILayout.Label("没有匹配项。试试 IK 或 二段跳。");
+            if (total == 0) GUILayout.Label("没有匹配项。试试 IK 或 二段跳。");
+            else if (total > shown)
+            {
+                EditorGUILayout.HelpBox("当前显示前 " + shown + " / " + total + " 条，输入关键词缩小范围。", MessageType.Info);
+                if (GUILayout.Button("展开全部 " + total + " 条")) showAll = true;
+            }
             EditorGUILayout.EndScrollView();
         }
     }

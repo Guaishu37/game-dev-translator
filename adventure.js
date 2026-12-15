@@ -111,7 +111,7 @@ function initAdventure() {
   }
   // Use visual effects with distinctive previews, without term labels in the picture.
   const pool =
-    "bloom bone volume particle dof trail shake ik dissolve vignette afterimage sun rim parallax shadow fog normal fov"
+    "bloom spot volume particle dof trail shake ik dissolve vignette afterimage sun rim parallax shadow fog normal fov"
       .split(" ")
       .map((id) => terms.find((t) => t.id === id));
   function startQuiz() {

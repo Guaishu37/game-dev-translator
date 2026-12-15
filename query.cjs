@@ -13,5 +13,5 @@ process.stdin.on("end",()=>{
     const args=JSON.parse(input);
     const name=Object.hasOwn(args,"query")?"gamelex_lookup":"gamelex_translate";
     console.log(JSON.stringify(api.run(name,args)));
-  }catch(e){console.error("请传入有效的查词或翻译参数。");process.exitCode=1}
+  }catch(e){console.error(e instanceof TypeError?e.message:"请传入有效的查词或翻译参数。");process.exitCode=1}
 });

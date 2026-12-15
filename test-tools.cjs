@@ -35,6 +35,7 @@ async function test() {
   const req = (id, method, params) =>
     JSON.stringify({ jsonrpc: "2.0", id, method, params });
   const lines = [
+    "",
     req(0, "tools/list"),
     req(1, "initialize", {
       protocolVersion: "2025-11-25",
@@ -42,6 +43,7 @@ async function test() {
       clientInfo: { name: "test", version: "1" },
     }),
     req(undefined, "notifications/initialized"),
+    "   ",
     req(2, "tools/list"),
     req(3, "tools/call", { name: "gamelex_translate", arguments: args }),
     req(4, "tools/call", {
@@ -75,6 +77,20 @@ async function test() {
   assert.equal(r[7].error.code, -32700);
   assert.deepEqual(r[8].result, {});
   assert.equal(r[9].error.code, -32601);
+  const legacy = spawnSync(process.execPath, [path.join(__dirname, "mcp.cjs")], {
+    input:
+      [
+        req(1, "initialize", { protocolVersion: "2024-11-05" }),
+        req(undefined, "notifications/initialized"),
+        req(2, "tools/call", { name: "gamelex_lookup", arguments: { query: "IK" } }),
+      ].join("\n") + "\n",
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(legacy.status, 0, legacy.stderr);
+  const lr = legacy.stdout.trim().split("\n").map((s) => JSON.parse(s));
+  assert.equal(lr[0].result.protocolVersion, "2024-11-05");
+  assert.equal("structuredContent" in lr[1].result, false);
   console.log(all.length*3+" SDK queries, DeepSeek registration and MCP stdio passed.");
 }
 test().catch((e) => {

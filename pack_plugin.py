@@ -11,11 +11,13 @@ for pattern in pkg['files']:
     assert matched, pattern
     files.extend(matched)
 
+TEXT_EXTS = {".js", ".mjs", ".cjs", ".json", ".yml", ".yaml", ".md", ".svg", ".txt", ".css", ".html"}
 target = root / "gamelex-dsh.zip"
 with ZipFile(target, 'w') as bundle:
     for file in files:
         assert file.is_file() and file.resolve().is_relative_to(root)
-        data = file.read_bytes().replace(b'\r\n', b'\n')
+        raw = file.read_bytes()
+        data = raw.replace(b'\r\n', b'\n') if file.suffix.lower() in TEXT_EXTS else raw
         entry = ZipInfo(file.relative_to(root).as_posix(), date_time=(2026, 12, 15, 0, 0, 0))
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16

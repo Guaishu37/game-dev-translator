@@ -18,13 +18,20 @@ def install():
     if not main:
         raise RuntimeError("Open the Level Editor before running GameLex.")
     menus.unregister_owner_by_name(OWNER)
+    entry_owner = unreal.ToolMenuOwner(name=OWNER)
     menu = main.add_sub_menu(OWNER, "GameLex", "GameLex", "译游")
     groups = {}
     for row in rows:
         category = row["category"]
         if category not in groups:
-            groups[category] = menu.add_sub_menu(OWNER, "Topics", "Topic" + str(len(groups)), category)
-        item = unreal.ToolMenuEntry(name="GameLex_" + row["id"], type=unreal.MultiBlockType.MENU_ENTRY)
+            sub = menu.add_sub_menu(OWNER, "Topics", "Topic" + str(len(groups)), category)
+            sub.add_section("Terms", "")
+            groups[category] = sub
+        item = unreal.ToolMenuEntry(
+            name="GameLex_" + row["id"],
+            owner=entry_owner,
+            type=unreal.MultiBlockType.MENU_ENTRY,
+        )
         item.set_label(row["zh"] + " · " + row["en"])
         item.set_tool_tip(row["summary"] + "\nUnreal Engine · " + row["engine"])
         url = ROOT + "#term/" + row["id"]

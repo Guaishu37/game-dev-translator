@@ -143,13 +143,6 @@ nav a.active:after {
   border-radius: 22px;
   overflow: hidden;
 }
-#banner {
-  position: absolute;
-  right: 0;
-  height: 100%;
-  width: 100%;
-  inset: 0;
-}
 .heroCopy {
   padding: 32px 4% 29px;
   position: relative;
@@ -606,10 +599,6 @@ textarea {
   #gallery {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #banner {
-    width: 112%;
-    left: -8%;
-  }
   .heroCopy {
     width: 65%;
   }
@@ -642,10 +631,6 @@ textarea {
   }
   .heroCopy {
     width: 75%;
-  }
-  #banner {
-    width: 136%;
-    left: -24%;
   }
   #popular {
     gap: 10px;
@@ -708,13 +693,6 @@ textarea {
   }
   .heroCopy h1 {
     font-size: clamp(20px, 5.5vw, 26px);
-  }
-  #banner {
-    width: 560px;
-    height: 138px;
-    left: auto;
-    right: -58px;
-    mask-image: linear-gradient(black 75%, transparent);
   }
   #search {
     height: 47px;

@@ -99,9 +99,25 @@ const cases = [
   ["让它可以自己绕过前面的箱子", ["nav"]],
   ["角色靠近门就自动打开", ["trigger"]],
   ["角色离开地面0.1秒还有机会跳起来", ["coyote"]],
+  ["角色跳起来后还能再跳一次，靠近金币时它会飞过来，镜头不要晃", ["doublejump", "magnet", "!shake"]],
+  ["冲刺时留下一道蓝光，别晃屏幕", ["trail", "!shake"]],
+  ["人物冲刺时有一道蓝光", ["trail"]],
+  ["人物不要穿墙，不要穿模", ["collider"]],
+  ["不要碰撞体", ["!collider"]],
+  ["画面淡入淡出", ["fade"]],
+  ["冲刺时留拖尾但不要残影", ["trail", "!afterimage"]],
 ];
 for (const [input, expected] of cases)
   assert.deepEqual(ids(input), expected, input);
+const noBlur = translate("冲刺时身后留下一道蓝光，落地时镜头抖一下，不要运动模糊", terms);
+assert.deepEqual(
+  translate.followup("冲刺时身后留下一道蓝光，落地时镜头抖一下，不要运动模糊", noBlur.results, noBlur.unknown, terms).ids,
+  [],
+);
+const vagueBlur = translate("画面模糊，镜头不要晃", terms);
+assert.ok(
+  translate.followup("画面模糊，镜头不要晃", vagueBlur.results, vagueBlur.unknown, terms).ids.includes("dof"),
+);
 console.log(
   terms.length +
     " entries, " +

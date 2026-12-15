@@ -118,117 +118,6 @@ function studio(canvas, width = 480, height = 260) {
     spark(-18 + k, -4, 7, "white");
     c.restore();
   }
-  function island(x, y, s) {
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    for (let i = 0; i < 15; i++) {
-      const X = -115 + i * 15,
-        Y = abs(X) * 0.28,
-        H = 40 + rand(i) * 65 + (112 - abs(X)) * 0.52;
-      poly(
-        [X, -Y, X + 19, -Y + 2, X + 14, H - Y * 0.55, X, H - Y],
-        grad(X, 0, X + 14, 115, i % 3 ? "#7260bd" : "#52449a", "#b8aff6"),
-      );
-    }
-    poly([-130, -26, -38, -59, 124, -31, 135, -12, 23, 26, -85, 9], "#7061c5");
-    poly([-130, -32, -37, -68, 121, -42, 134, -18, 23, 19, -85, 1], "#b2a1fa");
-    poly([-130, -32, -37, -68, 121, -42, 30, -18], "#d6cfff");
-    poly([-85, 1, 30, -18, 134, -18, 23, 19], "#9178e1");
-    for (let i = 0; i < 30; i++)
-      tree(
-        (i % 2 ? -1 : 1) * (60 + rand(i) * 48),
-        -14 - rand(i + 6) * 23,
-        15 + rand(i + 28) * 55,
-        ["#474786", "#6058b9", "#7775d0"][i % 3],
-      );
-    for (let j = 0; j < 4; j++) {
-      const w = 66 - j * 9,
-        Y = -11 - j * 7;
-      ellipse(0, Y, w, 14, "#504199");
-      ellipse(0, Y - 4, w, 14, "#ede7ff");
-    }
-    for (let i = 0; i < 12; i++) {
-      const X = 12 + i * 5,
-        Y = -6 + i * 6;
-      poly([X, Y, X + 37, Y + 4, X + 37, Y + 12, X, Y + 9], "#6256ae");
-      poly([X, Y, X + 37, Y + 4, X + 46, Y, X + 9, Y - 5], "#e1dcff");
-    }
-    c.restore();
-  }
-  function banner() {
-    box(
-      0,
-      0,
-      width,
-      height,
-      grad(0, 0, 0, height, "#c4bbff", "#ede1ff", "#ffeffc"),
-    );
-    glow(980, 152, 170, "#fffafa");
-    dot(980, 141, 101, "#fff9f688");
-    for (let i = 0; i < 48; i++) {
-      let x = rand(i) * width,
-        y = rand(i + 64) * 180;
-      ellipse(x, y, 15 + rand(i) * 55, 1 + rand(i + 19) * 4, "#ffffff51");
-    }
-    for (let i = 0; i < 3; i++) {
-      let points = [0, height];
-      for (let x = 0; x <= width + 25; x += 23)
-        points.push(x, 162 + i * 40 + sin(x / 50 + i) * 23 + rand(x + i) * 21);
-      poly([...points, width, height], ["#beb2f6", "#a498ed", "#8a83d6"][i]);
-    }
-    island(686, 162, 0.28);
-    island(1188, 120, 0.44);
-    island(934, 204, 1.16);
-    for (let i = 0; i < 32; i++) {
-      let x = 630 + rand(i) * 580,
-        y = 14 + rand(i + 101) * 151;
-      spark(x, y, rand(i + 84) * 4 + 1, "#ffffffe0");
-    }
-    glow(934, 92, 97, "#ffffff");
-    crystal(934, 93, 0.77);
-    for (let j = 0; j < 2; j++) {
-      c.save();
-      c.translate(934, 96);
-      c.rotate(j ? 0.26 : -0.31);
-      c.beginPath();
-      c.ellipse(0, 0, 87 - j * 12, 18 + j * 7, 0, 0, tau);
-      c.strokeStyle = "#ffffffde";
-      c.lineWidth = 1.3;
-      c.stroke();
-      dot(87 - j * 12, 0, 3, "white");
-      c.restore();
-    }
-    spark(888, 49, 11, "white");
-    spark(999, 138, 9, "white");
-    for (let i = 0; i < 7; i++) {
-      let x = 738 + i * 14,
-        y = 70 + sin(i * 5) * 11 - i * 3;
-      poly([x - 5, y - 3, x, y, x + 6, y - 5], null, "#7771bc", 1.4);
-    }
-    for (let i = 0; i < 36; i++) {
-      let x = rand(i) * width;
-      if (abs(x - 934) > 131)
-        ellipse(x, 272 + rand(i + 33) * 22, 95, 30 + rand(i) * 39, "#f6f3ff65");
-    }
-    box(
-      0,
-      0,
-      width,
-      height,
-      grad(
-        0,
-        0,
-        844,
-        0,
-        "#efedff",
-        "#efedff",
-        "#efedffed",
-        "#efedff99",
-        "#efedff00",
-      ),
-    );
-  }
   return {
     c,
     grad,
@@ -243,7 +132,6 @@ function studio(canvas, width = 480, height = 260) {
     spark,
     tree,
     crystal,
-    banner,
   };
 }
 function demo(canvas, id, t, p) {

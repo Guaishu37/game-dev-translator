@@ -70,7 +70,7 @@ function translate(input, dictionary) {
     wallslide: /(?:沿|贴).{0,3}墙.{0,6}(?:下滑|滑下|滑落)/,
     dash: /(?:按一下|按键|按下).{0,9}(?:前冲|向前冲|冲出去|冲一小段|突进)/,
     cooldown: /(?:用完|释放|冲刺后).{0,5}(?:要等|等|过).{0,4}秒.{0,8}(?:再|才能)/,
-    magnet: /(?:金币|星星|道具).{0,6}(?:飞向|吸到|吸过来|飞进|吸进)/,
+    magnet: /(?:金币|星星|道具).{0,6}(?:飞向|飞过来|飞来|吸到|吸过来|吸向|飞进|吸进)/,
     gravity: /(?:掉|下落|下坠|落下).{0,4}(?:太慢|太飘|快点|快一些)/,
     aircontrol: /(?:空中|跳起来|跳到半空).{0,6}(?:左右|转向|控制方向|改变方向)/,
     camerabounds:/(?:镜头|相机).{0,7}(?:别|不要|不能).{0,4}(?:超出|露出|越过|跑出).{0,5}(?:关卡|世界|地图|边界)/,
@@ -97,10 +97,12 @@ function translate(input, dictionary) {
       /(?:亮|光|灯).{0,8}(?:晕开|晕染|溢出|散开|一圈|朦胧|往外扩|毛茸茸)|(?:边缘|周围).{0,6}(?:晕|柔光)/,
     ik: /脚.{0,5}(?:穿地|穿进地面)|(?:脚|腿|手).{0,8}(?:贴|踩|扶|够|抓|吸附|对齐|落在|悬空|嵌进).{0,6}(?:坡|地|台阶|楼梯|地面|把手|桌|墙|扶手|门|石头)|(?:坡|台阶|楼梯).{0,7}(?:脚|腿)/,
     dof: /(?:背景|后面|远景|前景|远处|背后).{0,9}(?:糊|虚|模糊|不清|看不真切)|(?:虚化|模糊).{0,6}(?:背景|前景|远处)/,
-    shake: /(?:镜头|相机|屏幕|画面|视角).{0,8}(?:抖|震|振|颤|晃|摇摆)/,
+    shake:
+      /(?:镜头|相机|屏幕|画面|视角).{0,8}(?:抖|震|振|颤|晃|摇摆)|(?:抖|震|振|颤|晃|摇摆).{0,4}(?:镜头|相机|屏幕|画面|视角)/,
     hitstop:
       /(?:打中|打到|击中|命中|碰到|接触|撞到|砸中).{0,8}(?:停|顿|卡住|冻住)/,
-    trail: /(?:留下|身后|后面|拖着|带着).{0,8}(?:光|影|尾|痕|线|带)/,
+    trail:
+      /(?:留下|身后|后面|拖着|带着).{0,8}(?:光|影|尾|痕|线|带)|(?:冲刺|奔跑|挥剑|挥砍|移动).{0,6}(?:一道|一条).{0,4}(?:光|影|尾|痕|线|带)/,
     coyote: /(?:离开|走出|踏空|掉下).{0,15}(?:跳|起跃)/,
     buffer: /(?:落地|着地).{0,5}(?:前|之前).{0,5}(?:按|跳)/,
     parallax: /远.{0,6}慢.{0,8}近|近.{0,6}快.{0,8}远/,
@@ -149,9 +151,15 @@ function translate(input, dictionary) {
         continue;
       const index = part.toLowerCase().indexOf(phrase.toLowerCase());
       const preventsSymptom =
-        (term.id==="camerabounds" && /别|不要|不能/.test(part)&&/超出|露出|越过|跑出/.test(part))||
+        (term.id === "camerabounds" &&
+          /别|不要|不能/.test(part) &&
+          /超出|露出|越过|跑出/.test(part)) ||
         (term.id === "safe" && /挡|遮/.test(part)) ||
         (term.id === "steer" && /别挤|不挤/.test(part)) ||
+        (term.id === "collider" &&
+          /(?:别|不要|不能|避免|防止|不让).{0,4}(?:穿墙|穿模|穿过去)/.test(
+            part,
+          )) ||
         (["ik", "limit", "root"].includes(term.id) &&
           /(?:脚(?:底|掌)?|关节)(?:别|不要|不能|避免)(?:穿地|穿进地面|反折|悬空|打滑)/.test(
             part,
@@ -161,7 +169,7 @@ function translate(input, dictionary) {
         (/(?:别|不要|不能|不想|无需|不希望|不用|不需要|去掉|避免|禁止|关闭|取消|不要有|没有|不让|不再|不应|不准|不)$/u.test(
           part.slice(0, index),
         ) ||
-          /(?:别|不要|不能|不想|不希望|不用|不需要|去掉|避免|禁止|关闭|取消|没有|避免|无需|不再|不准|不应|关掉)/.test(
+          /(?:别|不要|不能|不想|不希望|不用|不需要|去掉|避免|禁止|关闭|取消|没有|无需|不再|不准|不应|关掉)/.test(
             part
               .slice(0, index + phrase.length)
               .replace(/能不能|可不可以|要不要/g, ""),
@@ -282,7 +290,7 @@ function followup(text, results, unknown, dictionary) {
       ["hitstop", "shake", "flash", "impact", "impulse"],
     ],
     [
-      /光照|发光|亮一点|灯光/,
+      /光照|发光|亮一点|亮起来|灯光/,
       "想让哪一部分亮起来？",
       ["emission", "bloom", "point", "volume", "rim"],
     ],
@@ -297,7 +305,10 @@ function followup(text, results, unknown, dictionary) {
       ["dof", "grade", "grain", "dolly", "lens"],
     ],
   ];
-  const match = prompts.find(([re]) => re.test(text));
+  let residual = text.normalize("NFKC");
+  for (const r of results)
+    if (r.phrase) residual = residual.replaceAll(r.phrase, " ");
+  const match = prompts.find(([re]) => re.test(residual));
   const ids = (match ? match[2] : suggestPassages(unknown, dictionary)).filter(
     (id) => !results.some((r) => r.term.id === id),
   );

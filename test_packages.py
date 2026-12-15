@@ -52,10 +52,13 @@ with TemporaryDirectory() as temp:
 
     menus = Mock()
     api = SimpleNamespace(ToolMenus=Mock(get=lambda:menus), ToolMenuEntry=Mock(),
+        ToolMenuOwner=Mock(side_effect=lambda name: ("owner", name)),
         MultiBlockType=SimpleNamespace(MENU_ENTRY=1), ToolMenuStringCommandType=SimpleNamespace(PYTHON=1), log=Mock())
     with patch.dict(sys.modules, {"unreal":api}):
         runpy.run_path(str(editors/"Unreal/gamelex_unreal.py"))
         assert api.ToolMenuEntry.call_count == len(ids)
+        assert api.ToolMenuOwner.call_args.kwargs == {"name": "GameLexTools"}
+        assert all(c.kwargs.get("owner") == ("owner", "GameLexTools") for c in api.ToolMenuEntry.call_args_list)
         assert sys.modules["gamelex_tools"].search("二段跳") == 1
         assert "#term/doublejump" in api.log.call_args.args[0]
     print("All four archives, skill queries, links, engine indexes and mock Unreal menu passed.")

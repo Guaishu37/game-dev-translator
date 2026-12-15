@@ -267,6 +267,7 @@ function pointer(e) {
     const x = (((e.clientX - b.left) / b.width) * 2 - 1) * 0.6,
       y = (1 - ((e.clientY - b.top) / b.height) * 2) * 0.4;
     const ray = forward.map((f, i) => f + right[i] * x + up[i] * y);
+    if (ray[2] >= -0.05) return;
     for (const [i, key] of ["x", "y"].entries())
       update(key, (eye[i] - (ray[i] * eye[2]) / ray[2]) * 100);
   }
@@ -296,4 +297,10 @@ canvas.addEventListener("webglcontextlost", (e) => {
 canvas.addEventListener("webglcontextrestored", boot);
 window.onhashchange = start;
 $("restore").onclick = start;
+try {
+  const n = JSON.parse(localStorage.getItem("gamelex.v1") || "[]").filter(
+    (id) => terms.some((t) => t.id === id),
+  ).length;
+  if ($("count")) $("count").textContent = n;
+} catch {}
 boot();

@@ -18,7 +18,8 @@ if (process.argv[2] === "--config") {
   process.exit(0);
 }
 let initialized = false,
-  ready = false;
+  ready = false,
+  negotiated = versions[0];
 function reply(id, result, error) {
   process.stdout.write(
     JSON.stringify({ jsonrpc: "2.0", id, result, error }) + "\n",
@@ -52,10 +53,11 @@ function handle(line) {
       return failure(id, -32602, "Missing protocolVersion");
     initialized = true;
     ready = false;
+    negotiated = versions.includes(params.protocolVersion)
+      ? params.protocolVersion
+      : versions[0];
     return reply(id, {
-      protocolVersion: versions.includes(params.protocolVersion)
-        ? params.protocolVersion
-        : versions[0],
+      protocolVersion: negotiated,
       serverInfo: info,
       capabilities: { tools: { listChanged: false } },
     });
@@ -80,10 +82,9 @@ function handle(line) {
     return failure(id, -32602, "Unknown tool");
   try {
     const data = api.run(params.name, params.arguments);
-    reply(id, {
-      structuredContent: data,
-      content: [{ type: "text", text: JSON.stringify(data) }],
-    });
+    const out = { content: [{ type: "text", text: JSON.stringify(data) }] };
+    if (negotiated >= "2025-06-18") out.structuredContent = data;
+    reply(id, out);
   } catch (e) {
     reply(id, { isError: true, content: [{ type: "text", text: e.message }] });
   }
@@ -92,4 +93,6 @@ const input = require("node:readline").createInterface({
   input: process.stdin,
   crlfDelay: Infinity,
 });
-input.on("line", (line) => handle(line));
+input.on("line", (line) => {
+  if (line.trim()) handle(line);
+});
