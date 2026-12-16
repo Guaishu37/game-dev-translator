@@ -334,10 +334,15 @@ function demo(canvas, id, t, p) {
     } else {
       if (id === "gi") box(0, 0, 85, 202, "#fd7444");
       if (id === "shadow") {
+        const lx = 295 - sin(t) * 65;
+        line(lx, 12, 245, 130, "#ffe49e38", 2);
+        dot(lx, 16, 7, "#fff2bd");
+        glow(lx, 16, 26, "#ffcf66", 0.55);
         c.save();
         c.filter = "blur(" + p * 14 + "px)";
         ellipse(190 + sin(t) * 73, 202, 105, 16, "#090925");
         c.restore();
+        ellipse(245, 199, 52, 8, "#07062088");
       }
       for (let i = 0; i < 28; i++)
         ellipse(
@@ -394,6 +399,44 @@ function demo(canvas, id, t, p) {
       box(0, 0, 480, 260, "rgb(" + 255 * p + ",110," + 255 * (1 - p) + ")");
     }
     c.restore();
+    if (id === "shake") {
+      // Fixed screen-space HUD frame stays steady while the world view shakes.
+      for (const [x, y, dx, dy] of [
+        [20, 20, 16, 16],
+        [460, 20, -16, 16],
+        [20, 240, 16, -16],
+        [460, 240, -16, -16],
+      ]) {
+        line(x, y, x + dx, y, "#ffffff88", 2);
+        line(x, y, x, y + dy, "#ffffff88", 2);
+      }
+      line(232, 130, 248, 130, "#ffffff66", 1.5);
+      line(240, 122, 240, 138, "#ffffff66", 1.5);
+    }
+    if (id === "fov") {
+      const m = 18 + (1 - p) * 28;
+      for (const [x, y, dx, dy] of [
+        [m, m, 18, 18],
+        [480 - m, m, -18, 18],
+        [m, 260 - m, 18, -18],
+        [480 - m, 260 - m, -18, -18],
+      ]) {
+        line(x, y, x + dx, y, "#ffd36ccc", 2);
+        line(x, y, x, y + dy, "#ffd36ccc", 2);
+      }
+      label(430, 32, Math.round(45 + p * 70) + "°", "#ffd36c", 14);
+    }
+    if (id === "dof") {
+      for (const [x, y, dx, dy] of [
+        [176, 56, 12, 12],
+        [274, 56, -12, 12],
+        [176, 194, 12, -12],
+        [274, 194, -12, -12],
+      ]) {
+        line(x, y, x + dx, y, "#70ffdbbb", 2);
+        line(x, y, x, y + dy, "#70ffdbbb", 2);
+      }
+    }
   } else if (has("particle", "trail")) {
     base("#110f35", "#361655");
     stars();

@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Node tests
+      - name: Run Node unit & MCP tests
         run: npm test
       - name: Build packages and static site
         run: python scripts/build_site.py
@@ -43,12 +43,15 @@ jobs:
           python-version: "3.12"
       - name: Build static site
         run: python scripts/build_site.py
-      - name: Install Playwright Chromium
+      - name: Install CJK font and Playwright Chromium
         run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m pip install --upgrade pip playwright
           python -m playwright install --with-deps chromium
-      - name: Run Playwright suites
-        run: |
-          python tests/test_browser.py
-          python tests/test_lab.py
-          python tests/test_explore.py
+      - name: Run atlas & translator browser tests
+        run: python tests/test_browser.py
+      - name: Run WebGL 3D lab tests
+        run: python tests/test_lab.py
+      - name: Run scanner, field & connect tests
+        run: python tests/test_explore.py

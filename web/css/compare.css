@@ -7,6 +7,137 @@
   border-radius: 14px;
   overflow: hidden;
 }
+.stageHud {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  font-size: 12px;
+}
+.stageHud span,
+.stageHud small {
+  background: #0d1429cc;
+  color: #e6eeff;
+  border: 1px solid #ffffff29;
+  backdrop-filter: blur(6px);
+  border-radius: 7px;
+  padding: 2px 9px;
+}
+.stageHud b {
+  color: var(--accent);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.presets button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--soft);
+  color: #cfe0ff;
+  border: 1px solid transparent;
+}
+.presets button.active,
+.presets button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.diffBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.diffBar small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.diffBar button {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--deep);
+  border: 1px solid var(--line);
+  color: #c2d4f8;
+}
+.diffBar button.active,
+.diffBar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#diffPanel {
+  margin: 8px 0 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--deep);
+  border: 1px solid var(--line);
+}
+.diffGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 12px;
+}
+.diffGrid > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+.diffGrid b {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.diffGrid p {
+  margin: 4px 0;
+  color: #e4ecff;
+  line-height: 1.5;
+}
+.diffGrid small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.diffGrid code {
+  display: block;
+  margin-top: 6px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: var(--deep);
+  color: #9ec8ff;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.conflictBox {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #3d2412;
+  border: 1px solid #f0a44b;
+  color: #ffe3bc;
+  font-size: 14px;
+}
+.conflictBox b {
+  color: #ffd36c;
+}
+@media (max-width: 680px) {
+  .diffGrid {
+    grid-template-columns: 1fr;
+  }
+}
 #split,
 #split canvas,
 #split input {

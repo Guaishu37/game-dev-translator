@@ -1,100 +1,215 @@
-// Groups describe concepts that are useful to contrast in the same lesson.
-const families = `bloom emission point gi rim outline
-volume fog heightfog spot cookie
-sun area shadow bias cascade
-ambient probe bake gi ao
-falloff point spot area
-reflectionprobe rough metal pbr specular
-temperature grade whitebalance tonemap exposure
-sky parallax fog sun
-bone skin retarget socket transform
-ik fk pole limit lookat footlock
-blend crossfade additive mask sync
-root footlock ik sync event
-morph key ease overlap
-anticipation squash overlap ragdoll spring
-dof fov dolly ortho
-shake hitstop flash impact slow
-motion trail afterimage chroma
-vignette lens grain grade barrel
-follow deadzone lead shake
-clipplane cull ortho fov
-albedo pbr shader metal
-coat aniso rough specular sss
-normal displace mesh uv
-alpha clip dissolve refraction
-lod mip aa mesh
-toon outline rim shader
-particle burst cone lifetime turbulence attractor
-decal flipbook billboard uv
-shockwave impact particle flash
-rigid impulse bounce friction drag
-hinge spring limit ragdoll
-collider trigger layers ccd
-ray sweep collider vision
-coyote jump buffer step slope
-prefab pool instance draw
-fsm patrol vision nav steer
-cull occlusion stream lod
-budget tick draw overdraw
-audio reverb echo doppler lowpass duck
-anchor nine safe progress tooltip
-gravity doublejump jump walljump wallslide aircontrol
-oneway movingplatform checkpoint coyote buffer
-dash accel brake aircontrol stamina cooldown
-pickup magnet waypoint nav
-camerabounds pan zoom ortho
-pivot loop pingpong key
-fade radial damagebar progress
-panning audio doppler
-tiling scrolluv uv
-pulse bloom emission
-daynight sun sky`
-  .split("\n")
-  .map((s) => s.split(" "));
+// Interactive comparison stage, presets, direct canvas scrubbing and concept contrast.
 function related(t) {
-  const ids = new Set(families.filter((g) => g.includes(t.id)).flat());
-  ids.delete(t.id);
-  return [...ids].slice(0, 5).map((id) => terms.find((q) => q.id === id));
+  if (typeof GameLexKnowledge !== "undefined") {
+    return GameLexKnowledge.relatedIds(t.id, 5)
+      .map((id) => terms.find((q) => q.id === id))
+      .filter(Boolean);
+  }
+  return [];
 }
-function setupCompare(t, draw, step) {
+
+function setupCompare(t, draw, step, trigger) {
   const el = $("demo"),
     controls = el.parentNode;
   const lab = [
-    "sun area shadow ambient point temperature bias",
+    "sun area shadow ambient point temperature bias contactshadow threepoint lightmask",
     "pbr metal rough coat specular albedo",
-    "bone ik fk pole limit socket",
+    "bone ik fk pole limit socket ikblend",
   ].findIndex((s) => s.split(" ").includes(t.id));
   el.insertAdjacentHTML("beforebegin", '<div class="compareStage"></div>');
   const stage = el.previousElementSibling;
   stage.append(el);
   stage.insertAdjacentHTML(
     "beforeend",
-    '<div id="split" hidden><canvas id="base" width="864" height="468" aria-hidden="true"></canvas><span id="aLabel"></span><span>B · 当前</span><i></i><input id="divider" aria-label="左右对比位置" type="range" value="50"></div>',
+    '<div class="stageHud" id="stageHud"><span>' +
+      t.control +
+      ' · <b id="hudVal"></b></span><small id="hudHint">拖动画面可调参</small></div>' +
+      '<div id="split" hidden><canvas id="base" width="864" height="468" aria-hidden="true"></canvas><span id="aLabel"></span><span>B · 当前</span><i></i><input id="divider" aria-label="左右对比位置" type="range" value="50"></div>',
   );
+
+  const presetList =
+    (typeof GameLexKnowledge !== "undefined" &&
+      GameLexKnowledge.presets[t.id]) || [
+      ["关闭", 0],
+      ["轻微", 30],
+      ["标准", 65],
+      ["强烈", 100],
+    ];
+  const canTrigger =
+    anim(t.id) &&
+    typeof GameLexKnowledge !== "undefined" &&
+    GameLexKnowledge.triggerable.has(t.id);
+
   $("strength")
     .closest(".controls")
     .insertAdjacentHTML(
       "afterend",
-      '<div class="actions"><button id="compare" aria-pressed="false">左右对比</button><button id="pin" hidden>固定当前为 A</button>' +
+      '<div class="presets" id="presets" aria-label="快捷参数档位">' +
+        presetList
+          .map(
+            ([label, v]) =>
+              '<button type="button" data-val="' +
+              v +
+              '">' +
+              label +
+              "</button>",
+          )
+          .join("") +
+        '</div><div class="actions">' +
+        (canTrigger
+          ? '<button id="trigger" class="primary">触发一次 ↻</button>'
+          : "") +
+        '<button id="compare" aria-pressed="false">左右对比</button><button id="pin" hidden>固定当前为 A</button>' +
         (anim(t.id)
           ? '<button id="step">下一帧</button><select id="speed" aria-label="速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>'
           : "") +
         '<button id="reset">重置</button></div>',
     );
+
+  const relList = related(t);
   controls.insertAdjacentHTML(
     "beforeend",
-    '<h3>一起看</h3><div class="related">' +
-      related(t)
+    '<h3>一起看 &amp; 概念辨析</h3><div class="related">' +
+      relList
         .map((r) => '<a href="#term/' + r.id + '">' + r.zh + "</a>")
         .join("") +
       "</div>" +
+      (relList.length
+        ? '<div class="diffBar"><small>同屏对照差异</small>' +
+          relList
+            .slice(0, 4)
+            .map(
+              (r) =>
+                '<button type="button" data-diff="' +
+                r.id +
+                '">vs ' +
+                r.zh +
+                "</button>",
+            )
+            .join("") +
+          '</div><div id="diffPanel" hidden></div>'
+        : "") +
       (lab < 0
         ? ""
         : '<a class="primary labGo" href="lab.html#' +
           ["light", "material", "rig"][lab] +
           '">进入三维实验室 →</a>'),
   );
+
+  function syncPresets() {
+    const cur = Number($("strength").value);
+    if ($("hudVal")) $("hudVal").textContent = cur + "%";
+    $("presets")
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.classList.toggle("active", Math.abs(Number(b.dataset.val) - cur) <= 4),
+      );
+  }
+
+  $("presets").onclick = (e) => {
+    const b = e.target.closest("button[data-val]");
+    if (!b) return;
+    $("strength").value = b.dataset.val;
+    draw();
+  };
+
+  // Direct drag on canvas scrubs the strength parameter smoothly.
+  let drag = null;
+  el.style.cursor = "ew-resize";
+  el.style.touchAction = "none";
+  el.onpointerdown = (e) => {
+    if (!$("split").hidden) return;
+    drag = { id: e.pointerId, x: e.clientX, start: Number($("strength").value) };
+    el.setPointerCapture(e.pointerId);
+    if ($("hudHint")) $("hudHint").hidden = true;
+  };
+  el.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const rect = el.getBoundingClientRect();
+    const next = Math.max(
+      0,
+      Math.min(100, Math.round(drag.start + ((e.clientX - drag.x) / rect.width) * 115)),
+    );
+    if (String(next) !== $("strength").value) {
+      $("strength").value = String(next);
+      draw();
+    }
+  };
+  el.onlostpointercapture = () => (drag = null);
+
+  if ($("trigger") && trigger) $("trigger").onclick = trigger;
+
+  // Side-by-side concept difference card right inside the modal.
+  const diffBar = controls.querySelector(".diffBar");
+  if (diffBar) {
+    let activeDiff = "";
+    diffBar.onclick = (e) => {
+      const btn = e.target.closest("button[data-diff]");
+      if (!btn) return;
+      const otherId = btn.dataset.diff;
+      const panel = $("diffPanel");
+      if (activeDiff === otherId) {
+        activeDiff = "";
+        panel.hidden = true;
+        diffBar
+          .querySelectorAll("button")
+          .forEach((b) => b.classList.remove("active"));
+        return;
+      }
+      activeDiff = otherId;
+      diffBar
+        .querySelectorAll("button")
+        .forEach((b) => b.classList.toggle("active", b === btn));
+      const other = terms.find((q) => q.id === otherId);
+      if (!other) return;
+      const checkA =
+        typeof GameLexKnowledge !== "undefined"
+          ? GameLexKnowledge.checkOf(t)
+          : t.example;
+      const checkB =
+        typeof GameLexKnowledge !== "undefined"
+          ? GameLexKnowledge.checkOf(other)
+          : other.example;
+      panel.innerHTML =
+        '<div class="diffGrid"><div><b>' +
+        t.zh +
+        " · " +
+        t.en +
+        "</b><p>" +
+        t.summary +
+        "</p><small>" +
+        t.detail +
+        "</small><code>Unity: " +
+        t.engines[0] +
+        " | Unreal: " +
+        t.engines[1] +
+        " | Godot: " +
+        t.engines[2] +
+        "</code><small>验收：" +
+        checkA +
+        "</small></div><div><b>" +
+        other.zh +
+        " · " +
+        other.en +
+        ' <a href="#term/' +
+        other.id +
+        '">打开 ↗</a></b><p>' +
+        other.summary +
+        "</p><small>" +
+        other.detail +
+        "</small><code>Unity: " +
+        other.engines[0] +
+        " | Unreal: " +
+        other.engines[1] +
+        " | Godot: " +
+        other.engines[2] +
+        "</code><small>验收：" +
+        checkB +
+        "</small></div></div>";
+      panel.hidden = false;
+    };
+  }
+
   let base = 0,
     initial = $("strength").value;
   const position = () => {
@@ -105,6 +220,7 @@ function setupCompare(t, draw, step) {
   $("compare").onclick = () => {
     const on = $("split").hidden;
     $("split").hidden = $("pin").hidden = !on;
+    if ($("stageHud")) $("stageHud").hidden = on;
     $("compare").setAttribute("aria-pressed", String(on));
     $("compare").textContent = on ? "退出对比" : "左右对比";
     draw();
@@ -122,13 +238,16 @@ function setupCompare(t, draw, step) {
     draw();
   };
   if ($("step")) $("step").onclick = step;
+  syncPresets();
   return (time) => {
+    syncPresets();
     if (!$("split").hidden) {
       $("aLabel").textContent = "A · " + base + "%";
       demo($("base"), t.id, time, base / 100);
     }
   };
 }
+
 function clarify(text, results, unknown) {
   const area = $("clarify");
   area.innerHTML = "";
@@ -168,6 +287,7 @@ function clarify(text, results, unknown) {
       }),
   );
 }
+
 function downloadText(name, text) {
   const url = URL.createObjectURL(
       new Blob([text], { type: "text/markdown;charset=utf-8" }),

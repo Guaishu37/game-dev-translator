@@ -14,6 +14,7 @@ MANIFEST = {
     "locale/en.json": "integrations/deepseek-harness/locale/en.json",
     "locale/zh.json": "integrations/deepseek-harness/locale/zh.json",
     "gamelex.js": "core/gamelex.js",
+    "knowledge.js": "core/knowledge.js",
     "terms.js": "core/terms.js",
     "translate.js": "core/translate.js",
     "mcp.cjs": "integrations/mcp/mcp.cjs",

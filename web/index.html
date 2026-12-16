@@ -8,16 +8,16 @@
       content="用中文描述游戏效果，查中英文术语、看交互演示，对照 Unity、Unreal Engine 和 Godot。"
     />
     <title>译游 · 游戏开发术语图鉴</title>
-    <link rel="stylesheet" href="css/style.css?v=4" />
-    <link rel="icon" href="assets/logo.svg?v=4" />
-    <link rel="stylesheet" href="css/compare.css?v=4" />
-    <link rel="stylesheet" href="css/quest.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=5" />
+    <link rel="icon" href="assets/logo.svg?v=5" />
+    <link rel="stylesheet" href="css/compare.css?v=5" />
+    <link rel="stylesheet" href="css/quest.css?v=5" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <a class="brand" href="#atlas"
-          ><img src="assets/logo.svg?v=4" alt="" />译游<span>GameLex</span></a
+          ><img src="assets/logo.svg?v=5" alt="" />译游<span>GameLex</span></a
         >
         <nav>
           <a href="#atlas" id="atlasLink" data-icon="grid">术语图鉴</a
@@ -184,13 +184,19 @@
         </div>
       </section>
       <section id="connect" hidden>
-        <div class="eyebrow">GAMELEX TOOLS</div>
-        <h1>插件接入</h1>
-        <p>把 180 个术语带进你常用的对话和游戏编辑器。</p>
+        <div class="eyebrow">LLM &amp; MCP INTEGRATION</div>
+        <h1>大模型与插件接入</h1>
+        <p>
+          通过 MCP、Function Calling、豆包技能或游戏编辑器，离线调用 210
+          条三引擎术语与中文口述拆解。
+        </p>
         <div class="bridge">
           <div>
             <div id="platforms" class="tools" aria-label="选择平台">
               <button aria-pressed="true" data-platform="doubao">豆包</button>
+              <button aria-pressed="false" data-platform="mcp">
+                MCP (Cursor / Claude)
+              </button>
               <button aria-pressed="false" data-platform="dsh">DeepSeek</button>
               <button aria-pressed="false" data-platform="editor">
                 游戏编辑器
@@ -228,6 +234,26 @@
                 >
               </p>
             </section>
+            <section id="mcp" hidden>
+              <h2>MCP 标准接入（Cursor / Claude / Windsurf / VS Code）</h2>
+              <p>
+                下载插件包解压，安装 Node.js 22+ 后运行下方命令生成当前机器的
+                MCP 配置，合并进客户端即可获得 4 个工具（翻译、查词、对比、分类浏览）及
+                Resources / Prompts。无需 API Key，全程本地 stdio。
+              </p>
+              <pre id="mcpCmd">node mcp.cjs --config</pre>
+              <div class="tools">
+                <a class="primary" href="../dist/gamelex-dsh.zip" download
+                  >下载 MCP / 插件包 ↓</a
+                ><button id="copyMcp">复制命令</button>
+              </div>
+              <p>
+                VS Code 可运行 <code>node mcp.cjs --config vscode</code>。<a
+                  href="https://github.com/Guaishu37/game-dev-translator/blob/main/docs/CONNECT.md"
+                  >完整接入指南 ↗</a
+                >
+              </p>
+            </section>
             <section id="editor" hidden>
               <h2>Unity / Unreal Engine</h2>
               <p>
@@ -254,46 +280,48 @@
               <blockquote id="promptText">
                 请用 gamelex_translate
                 把“冲刺时身后留下一道蓝光，镜头不要抖”翻译成虚幻引擎术语，再用
-                gamelex_lookup 解释拖尾，附演示链接。
+                gamelex_compare 对比拖尾和姿态残像，附演示链接。
               </blockquote>
             </section>
             <details>
-              <summary>其他客户端 · MCP</summary>
+              <summary>Function Calling · OpenAI / Claude / Node SDK</summary>
               <p>
-                解压同一份插件包，在目录中使用 Node.js 22
-                或更新版本运行下面的命令。把输出的 gamelex 条目合并到客户端的
-                mcpServers 中。
-              </p>
-              <pre>node mcp.cjs --config</pre>
-            </details>
-            <details>
-              <summary>网站与应用 · JavaScript</summary>
-              <p>
-                依次加载 terms.js、translate.js 和
-                gamelex.js，即可使用右侧试用的同一套接口。也可以在 Node.js
-                里直接引入。
+                直接引入 <code>core/gamelex.js</code>，开箱提供
+                <code>openaiTools</code>、<code>anthropicTools</code> 与本地
+                <code>run(name, args)</code> 执行器，并附 TypeScript 类型声明。
               </p>
               <pre>
-const api = require("./gamelex.js")
-api.lookup("IK")
-api.describe("背景虚一点", "Unity")</pre
+const api = require("./core/gamelex.js");
+api.describe("背景虚一点，镜头不要抖", "UE5");
+api.compare(["bloom", "emission"], "Unity");
+api.list("光照");
+// 直接传给模型: tools: api.openaiTools 或 api.anthropicTools</pre
               >
             </details>
           </div>
           <div>
-            <h2>试用本地工具</h2>
-            <p>这里直接执行插件里的查词逻辑，无需登录或模型密钥。</p>
+            <h2>在线调试 4 个大模型工具</h2>
+            <p>
+              直接执行与 MCP / SDK 完全一致的本地工具返回，无需登录或 API 密钥。
+            </p>
             <form id="tryTool">
               <select id="toolName" aria-label="工具">
-                <option value="gamelex_translate">翻译效果</option>
-                <option value="gamelex_lookup">查术语</option>
+                <option value="gamelex_translate">翻译效果 (translate)</option>
+                <option value="gamelex_lookup">查术语 (lookup)</option>
+                <option value="gamelex_compare">对比概念 (compare)</option>
+                <option value="gamelex_list">分类目录 (list)</option>
+              </select>
+              <select id="toolEngine" aria-label="目标引擎">
+                <option value="">全部引擎</option>
+                <option value="Unity">Unity</option>
+                <option value="Unreal">Unreal</option>
+                <option value="Godot">Godot</option>
               </select>
               <input
                 id="toolInput"
                 aria-label="测试内容"
                 value="背景虚一点，镜头不要抖"
                 maxlength="2500"
-                required
               />
               <button class="primary">运行</button>
             </form>
@@ -301,7 +329,7 @@ api.describe("背景虚一点", "Unity")</pre
           </div>
         </div>
         <p>
-          插件本身只查询随包词库。聊天内容如何传输取决于宿主和模型服务。截图与视频反查仅在图鉴网页提供。
+          插件本身只查询随包词库，不联网也不读取工作区。截图与视频反查仅在网页端本地运行。
         </p>
       </section>
       <section id="library">
@@ -324,18 +352,19 @@ api.describe("背景虚一点", "Unity")</pre
     </main>
     <dialog id="modal" aria-labelledby="title"></dialog>
     <div role="status" id="toast"></div>
-    <script src="../core/terms.js?v=4"></script>
-    <script src="../core/translate.js?v=4"></script>
-    <script src="js/art.js?v=4"></script>
-    <script src="js/models.js?v=4"></script>
-    <script src="js/diagrams.js?v=4"></script>
-    <script src="js/platform.js?v=4"></script>
-    <script src="js/compare.js?v=4"></script>
-    <script src="../core/gamelex.js?v=4"></script>
-    <script src="js/icons.js?v=4"></script>
-    <script src="js/adventure.js?v=4"></script>
-    <script src="js/app.js?v=4"></script>
-    <script src="js/scan.js?v=4"></script>
-    <script src="js/field.js?v=4"></script>
+    <script src="../core/terms.js?v=5"></script>
+    <script src="../core/translate.js?v=5"></script>
+    <script src="../core/knowledge.js?v=5"></script>
+    <script src="js/art.js?v=5"></script>
+    <script src="js/models.js?v=5"></script>
+    <script src="js/diagrams.js?v=5"></script>
+    <script src="js/platform.js?v=5"></script>
+    <script src="js/compare.js?v=5"></script>
+    <script src="../core/gamelex.js?v=5"></script>
+    <script src="js/icons.js?v=5"></script>
+    <script src="js/adventure.js?v=5"></script>
+    <script src="js/app.js?v=5"></script>
+    <script src="js/scan.js?v=5"></script>
+    <script src="js/field.js?v=5"></script>
   </body>
 </html>

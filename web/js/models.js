@@ -134,6 +134,10 @@ function more(
     bone(a, b);
     bone(b, d, mint);
     if (id === "ik") {
+      c.save();
+      c.setLineDash([5, 5]);
+      ring(104, 101, 252, "#77e5ff40", 1.5);
+      c.restore();
       line(...d, 104 + x, 101 + y, gold);
       ring(104 + x, 101 + y, 13, gold, 3);
       spark(104 + x, 101 + y, 6, gold);
@@ -286,11 +290,27 @@ function more(
       dot(x, 130, 24, "#fff");
       c.globalAlpha = 1;
     }
-    if (k < 0.12) spark(edge, 130, 18, gold);
+    if (k < 0.12) {
+      spark(edge, 130, 18, gold);
+      for (let i = -2; i <= 2; i++)
+        line(edge - 2, 130 + i * 7, edge - 24 - abs(i) * 4, 130 + i * 16, "#ffd36c88", 2);
+    }
     if (id === "hitstop") {
-      line(50, 225, 430, 225, "#ffffff40", 4);
-      line(240 - 190 * hold, 225, 240 + 190 * hold, 225, gold, 4);
-      dot(50 + u * 380, 225, 6, white);
+      const cells = 12,
+        w = 30,
+        startX = 60;
+      for (let i = 0; i < cells; i++) {
+        const f = (i + 0.5) / cells,
+          frozen = abs(f - 0.5) <= hold * 0.5;
+        box(
+          startX + i * w,
+          217,
+          w - 4,
+          16,
+          frozen ? "#ffd36ccc" : "#3a4575",
+        );
+      }
+      dot(startX + u * cells * w, 225, 6, white);
     }
   } else if (has("squash", "rigid", "bounce")) {
     line(0, 212, 480, 212, white, 2);
@@ -367,6 +387,20 @@ function more(
       h = late ? 0.48 : 0.6,
       dt = u - h;
     box(0, 151, late ? 201 : 480, 58, "#554a91");
+    box(0, 151, late ? 201 : 480, 5, mint);
+    // Dashed fallback path showing missed jump without grace/buffer window.
+    c.save();
+    c.setLineDash([4, 4]);
+    const missPts = [];
+    for (let s = 0; s <= 24; s++) {
+      const q = s / 24,
+        my =
+          136 +
+          (late ? max(0, q - 0.4) ** 2 * 970 : -(max(0, 0.6 - q) ** 2) * 321);
+      missPts.push(41 + 400 * q, min(215, my));
+    }
+    poly(missPts, null, "#ff667f80", 2);
+    c.restore();
     let Y =
       136 + (late ? max(0, u - 0.4) ** 2 * 970 : -(max(0, 0.6 - u) ** 2) * 321);
     if (dt >= 0 && p >= 0.4)
@@ -379,7 +413,13 @@ function more(
     line(late ? 201 : 249, 224, (late ? 201 : 249) + p * 80, 224, mint, 6);
     spark(late ? 233 : 249, 224, 8, gold);
     dot(41 + 400 * u, 224, 5, white);
-    label(240, 30, "金色为按键 · 绿色为有效窗口", gold, 14);
+    label(
+      240,
+      30,
+      "金色按键 · 绿条窗口 " + Math.round(p * 220) + " ms · 虚线为未触发",
+      gold,
+      13,
+    );
   } else world();
   function world() {
     if (id === "transform") {

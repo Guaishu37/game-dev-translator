@@ -67,7 +67,7 @@ def build():
             ]
         skill[file] = "\n\n".join(lines) + "\n"
     skill["SKILL.md"] = data("integrations/doubao/gamelex-skill.md").replace("{{references}}", "\n".join(refs))
-    for f in ("gamelex.js", "translate.js", "terms.js"):
+    for f in ("gamelex.js", "knowledge.js", "translate.js", "terms.js"):
         skill["scripts/" + f] = data("core/" + f)
     skill["scripts/query.cjs"] = data("integrations/doubao/query.cjs")
     meta = {

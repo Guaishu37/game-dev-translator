@@ -1,13 +1,13 @@
 // Shared stage for the platforming field and the new interactive lessons.
 const stages = new Set(
-  "gravity doublejump wallslide walljump dash accel brake aircontrol oneway movingplatform cooldown checkpoint pickup magnet stamina waypoint camerabounds pan zoom pivot loop pingpong fade radial damagebar panning tiling scrolluv pulse daynight".split(
+  "gravity doublejump wallslide walljump dash accel brake aircontrol oneway movingplatform cooldown checkpoint pickup magnet stamina waypoint camerabounds pan zoom pivot loop pingpong fade radial damagebar panning tiling scrolluv pulse daynight crouch mantle knockback iframes apex glide sprint turnrate springarm orbit lockon blendcam dutch recoil headbob splitframe".split(
     " ",
   ),
 );
 for (const id of stages) {
   extraIds.add(id);
   if (
-    !"pickup camerabounds pan zoom fade radial panning tiling daynight"
+    !"pickup camerabounds pan zoom fade radial panning tiling daynight springarm orbit blendcam dutch splitframe"
       .split(" ")
       .includes(id)
   )
@@ -51,6 +51,11 @@ function platformDemo(canvas, id, t, p, run) {
   dot(sx, sy, 20, "#fff2bd");
   if (id === "daynight") {
     dot(480 - sx, 48 + daylight * 210, 15, ice);
+  }
+  if (id === "dutch") {
+    c.translate(240, 130);
+    c.rotate((p - 0.5) * 0.55);
+    c.translate(-240, -130);
   }
   if (id === "zoom") {
     c.translate(240, 155);
@@ -147,7 +152,12 @@ function platformDemo(canvas, id, t, p, run) {
     box(81, y - 4, 318, 25, ink);
     box(85, y, 310 * ratio, 17, color);
   }
-  if (id !== "field" && id !== "checkpoint") ledge(0, 210, 480);
+  if (
+    !"field checkpoint orbit recoil headbob glide mantle"
+      .split(" ")
+      .includes(id)
+  )
+    ledge(0, 210, 480);
   switch (id) {
     case "field":
       ledge(0, 210, 126);
@@ -396,6 +406,330 @@ function platformDemo(canvas, id, t, p, run) {
       glow(240, 124, 52 + 96 * f, "#ffad26", f);
       spark(240, 124, 21 + 7 * f, sun);
       spark(240, 124, 12, ice);
+      break;
+    }
+    case "crouch": {
+      const beamBottom = 183;
+      ledge(182, 118, 136, beamBottom - 118);
+      const shrink = 0.48 * p;
+      const clearance = 36 * (1 - shrink);
+      const canPass = clearance <= 210 - beamBottom;
+      const x = min(canPass ? 430 : 168, 52 + a * 165);
+      const under = x > 162 && x < 332;
+      const sy = under ? 1 - shrink : 1;
+      c.save();
+      c.translate(x, 210);
+      c.scale(1, sy);
+      hero(0, 0);
+      c.strokeStyle = canPass ? mint : pink;
+      c.lineWidth = 2;
+      c.strokeRect(-12, -37, 24, 37);
+      c.restore();
+      label(250, 108, canPass ? "可钻过" : "撞头阻挡", canPass ? mint : pink, 14);
+      break;
+    }
+    case "mantle": {
+      const h = 48 + 66 * p;
+      const topY = 210 - h;
+      ledge(0, 210, 290);
+      ledge(286, topY, 194, h + 50);
+      c.strokeStyle = mint;
+      c.lineWidth = 2;
+      c.setLineDash([4, 4]);
+      line(240, topY, 286, topY, mint, 2);
+      c.setLineDash([]);
+      spark(286, topY, 7, sun);
+      let hx, hy;
+      if (a < 0.75) {
+        const s = a / 0.75;
+        hx = 120 + s * 150;
+        hy = 210 - sin(s * PI * 0.75) * (h + 10);
+      } else if (a < 1.35) {
+        const s = (a - 0.75) / 0.6;
+        hx = 270 + s * 30;
+        hy = topY + (1 - s) * 26;
+      } else {
+        hx = 300 + min(1, (a - 1.35) / 0.9) * 115;
+        hy = topY;
+      }
+      hero(hx, hy);
+      break;
+    }
+    case "knockback": {
+      const hitT = 0.32;
+      const dt = max(0, a - hitT);
+      const dist = (26 + 210 * p) * (1 - Math.exp(-3.8 * dt));
+      const hx = 148 + dist;
+      if (a < hitT + 0.14) {
+        const px = 42 + min(1, a / hitT) * 96;
+        glow(px, 190, 18, pink, 0.8);
+        dot(px, 190, 7, ice);
+      }
+      if (dt > 0 && dt < 0.35) {
+        spark(142, 190, 16 * (1 - dt / 0.35), sun);
+        line(152, 168, 152 + 30 + 70 * p, 168, pink, 3);
+      }
+      for (let i = 1; i <= 3; i++) {
+        c.globalAlpha = 0.16;
+        hero(148 + dist * (1 - i * 0.14), 210);
+      }
+      c.globalAlpha = 1;
+      hero(hx, 210);
+      break;
+    }
+    case "iframes": {
+      const winEnd = 0.22 + 1.55 * p;
+      const invuln = a >= 0.22 && a <= winEnd;
+      const orbX = 48 + a * 205;
+      const hit = abs(orbX - 240) < 22;
+      if (invuln) {
+        ring(240, 190, 28, 1, mint, 3);
+        c.globalAlpha = sin(t * 42) > 0 ? 0.35 : 0.72;
+      }
+      hero(240, 210);
+      c.globalAlpha = 1;
+      glow(orbX, 190, 22, pink, 0.75);
+      dot(orbX, 190, 8, ice);
+      if (hit && !invuln) {
+        glow(240, 190, 42, pink, 0.85);
+        label(240, 146, "受击", pink, 16);
+      } else if (invuln) {
+        label(240, 146, "无敌中", mint, 15);
+      }
+      meter(36, max(0, min(1, (winEnd - a) / 1.55)), mint);
+      break;
+    }
+    case "apex": {
+      const hang = 0.15 + 0.85 * p;
+      const basePos = (s) => [54 + s * 155, 210 - 210 * s + 105 * s * s];
+      for (let k = 0; k <= 34; k++) {
+        const [bx, by] = basePos((k * 2) / 34);
+        dot(bx, by - 16, 1.5, "#ffffff55");
+      }
+      const sample = (s) => {
+        const stretch = 1 + 0.35 * p;
+        const n = s / stretch;
+        const apexBoost = Math.exp(-((n - 1) ** 2) * 5) * 32 * hang;
+        return [
+          54 + n * (155 + 56 * p),
+          210 - (210 * n - 105 * n * n) - apexBoost,
+        ];
+      };
+      const end = 2 * (1 + 0.35 * p);
+      glow(54 + (155 + 56 * p), 88 - 32 * hang, 38 * hang + 12, mint, 0.32);
+      path(sample, end);
+      break;
+    }
+    case "glide": {
+      ledge(0, 92, 92, 168);
+      ledge(0, 228, 480, 32);
+      const vy = 108 - 74 * p;
+      const vx = 92 + 95 * p;
+      const end = min(2.3, 136 / vy);
+      const sample = (s) => [76 + vx * s, 92 + vy * s];
+      for (let k = 0; k <= 32; k++) {
+        const [gx, gy] = sample((k * end) / 32);
+        dot(gx, gy - 16, 1.8, "#70ffceb0");
+      }
+      const cur = min(end, a);
+      const [hx, hy] = sample(cur);
+      poly([hx - 24, hy - 42, hx, hy - 54 - 8 * p, hx + 24, hy - 42], mint, ice, 2);
+      line(hx - 14, hy - 42, hx - 6, hy - 28, ice, 1.5);
+      line(hx + 14, hy - 42, hx + 6, hy - 28, ice, 1.5);
+      hero(hx, hy);
+      break;
+    }
+    case "sprint": {
+      const slowX = 40 + 82 * a;
+      const fastX = 40 + (82 + 130 * p) * a;
+      c.globalAlpha = 0.38;
+      hero(min(445, slowX), 210);
+      c.globalAlpha = 1;
+      const hx = min(445, fastX);
+      for (let i = 0; i < 4; i++)
+        line(hx - 24 - i * 16, 182 + i * 7, hx - 24 - i * 16 - 28 * p, 182 + i * 7, mint, 2);
+      hero(hx, 210);
+      label(240, 56, "×" + (1 + 1.5 * p).toFixed(2), mint, 18);
+      break;
+    }
+    case "turnrate": {
+      const phase = (t % 2.4) / 2.4;
+      const rate = 0.08 + 0.85 * p;
+      const targetAngle = phase < 0.5 ? 0 : PI;
+      const ang =
+        phase < 0.5
+          ? PI * Math.exp(-phase * 14 * rate)
+          : PI * (1 - Math.exp(-(phase - 0.5) * 14 * rate));
+      const cx = 240,
+        cy = 126;
+      ring(cx, cy, 62, 1, "#ffffff33", 2);
+      const tx = cx + cos(targetAngle) * 76,
+        ty = cy + sin(targetAngle) * 76;
+      coin(tx, ty);
+      const ax = cx + cos(ang) * 58,
+        ay = cy + sin(ang) * 58;
+      line(cx, cy, ax, ay, mint, 4);
+      dot(ax, ay, 6, sun);
+      hero(cx + cos(ang) * 18, 210, cos(ang) >= 0 ? 1 : -1);
+      break;
+    }
+    case "springarm": {
+      const hx = 148,
+        hy = 186;
+      const idealX = 392,
+        idealY = 128;
+      const wallX = 416 - p * 195;
+      ledge(wallX, 58, 36, 152);
+      hero(hx, 210);
+      c.strokeStyle = "#ffffff55";
+      c.lineWidth = 2;
+      c.setLineDash([5, 5]);
+      line(hx, hy, idealX, idealY, "#ffffff55", 2);
+      c.setLineDash([]);
+      const blocked = wallX < idealX;
+      const frac = blocked ? max(0.12, (wallX - 18 - hx) / (idealX - hx)) : 1;
+      const camX = hx + (idealX - hx) * frac;
+      const camY = hy + (idealY - hy) * frac;
+      line(hx, hy, camX, camY, mint, 3);
+      if (blocked) spark(wallX - 2, camY + 4, 9, pink);
+      box(camX - 13, camY - 9, 26, 18, ink);
+      box(camX - 10, camY - 6, 20, 12, mint);
+      label(240, 44, blocked ? "已自动拉近避障" : "全长跟随", blocked ? sun : ice, 15);
+      break;
+    }
+    case "orbit": {
+      const cx = 240,
+        cy = 132,
+        r = 76;
+      const ang = -PI / 2 + p * tau;
+      ring(cx, cy, r, 1, "#ffffff44", 2);
+      const camX = cx + cos(ang) * r,
+        camY = cy + sin(ang) * r;
+      const dir = ang + PI;
+      poly(
+        [
+          camX,
+          camY,
+          camX + cos(dir - 0.35) * 62,
+          camY + sin(dir - 0.35) * 62,
+          camX + cos(dir + 0.35) * 62,
+          camY + sin(dir + 0.35) * 62,
+        ],
+        "#6dffdd33",
+        mint,
+        1.5,
+      );
+      dot(cx, cy, 14, sun);
+      dot(cx, cy, 7, ink);
+      box(camX - 10, camY - 10, 20, 20, ink);
+      dot(camX, camY, 6, mint);
+      label(240, 240, round(p * 360) + "°", ice, 15);
+      break;
+    }
+    case "lockon": {
+      const hx = 148,
+        ex = 305 + 88 * sin(t * 2.1),
+        ey = 152 + 24 * cos(t * 1.7);
+      hero(hx, 210);
+      glow(ex, ey, 24, pink, 0.65);
+      dot(ex, ey, 11, pink);
+      ring(ex, ey, 18, 1, sun, 2);
+      const freeCenter = hx + 25;
+      const lockCenter = (hx + ex) / 2;
+      const cx = freeCenter + (lockCenter - freeCenter) * p;
+      const fw = 230 + abs(ex - hx) * 0.25 * p;
+      c.strokeStyle = mint;
+      c.lineWidth = 3;
+      c.strokeRect(cx - fw / 2, 42, fw, 184);
+      line(hx, 186, ex, ey, "#ffcd5288", 1.5);
+      break;
+    }
+    case "blendcam": {
+      hero(286, 210);
+      coin(334, 160);
+      const ax = 36,
+        ay = 26,
+        aw = 408,
+        ah = 208;
+      const bx = 205,
+        by = 110,
+        bw = 178,
+        bh = 114;
+      const e = p * p * (3 - 2 * p);
+      c.setLineDash([5, 5]);
+      c.strokeStyle = "#ae94ffaa";
+      c.lineWidth = 2;
+      c.strokeRect(ax, ay, aw, ah);
+      c.strokeStyle = "#ffcd52aa";
+      c.strokeRect(bx, by, bw, bh);
+      c.setLineDash([]);
+      c.strokeStyle = mint;
+      c.lineWidth = 3.5;
+      c.strokeRect(
+        ax + (bx - ax) * e,
+        ay + (by - ay) * e,
+        aw + (bw - aw) * e,
+        ah + (bh - ah) * e,
+      );
+      label(72, 46, "A 全景", "#ae94ff", 13);
+      label(346, 128, "B 特写", sun, 13);
+      break;
+    }
+    case "dutch": {
+      hero(240, 210);
+      coin(312, 160);
+      c.restore();
+      c.save();
+      line(38, 130, 442, 130, "#ffffff44", 1.5);
+      c.strokeStyle = mint;
+      c.lineWidth = 3;
+      c.strokeRect(24, 18, 432, 224);
+      label(240, 42, round((p - 0.5) * 32) + "° 滚转", mint, 15);
+      break;
+    }
+    case "recoil": {
+      const period = 0.52;
+      const phase = (t % period) / period;
+      const shot = Math.floor((t % (period * 4)) / period);
+      const kick = (14 + 62 * p) * Math.exp(-phase * 5.2) + shot * 8 * p;
+      const cx = 240 + sin(shot * 2.1) * 14 * p;
+      const cy = 158 - kick;
+      line(210, 158, 270, 158, "#ffffff44", 1.5);
+      line(240, 128, 240, 188, "#ffffff44", 1.5);
+      ring(cx, cy, 16, 1, pink, 2.5);
+      line(cx - 24, cy, cx - 8, cy, sun, 2.5);
+      line(cx + 8, cy, cx + 24, cy, sun, 2.5);
+      line(cx, cy - 24, cx, cy - 8, sun, 2.5);
+      line(cx, cy + 8, cx, cy + 24, sun, 2.5);
+      if (phase < 0.16) glow(cx, cy, 26, sun, 0.75);
+      break;
+    }
+    case "headbob": {
+      const ox = sin(t * 4.8) * 24 * p;
+      const oy = abs(cos(t * 4.8)) * 22 * p;
+      c.save();
+      c.translate(ox, oy);
+      for (let i = 0; i < 6; i++) column(40 + i * 86, 80, 26, ink);
+      ledge(-40, 206, 560, 70);
+      c.restore();
+      c.strokeStyle = mint;
+      c.lineWidth = 3;
+      c.strokeRect(36, 24, 408, 212);
+      ring(240 + ox * 0.6, 130 + oy * 0.6, 6, 1, sun, 2);
+      break;
+    }
+    case "splitframe": {
+      const sep = 26 + 152 * p;
+      const x1 = 240 - sep,
+        x2 = 240 + sep;
+      hero(x1, 210, 1);
+      hero(x2, 210, -1);
+      const fw = min(444, sep * 2 + 110);
+      const fh = min(216, 104 + sep * 0.68);
+      c.strokeStyle = mint;
+      c.lineWidth = 3;
+      c.strokeRect(240 - fw / 2, 224 - fh, fw, fh);
+      label(240, 36, "缩放 " + (200 / fw).toFixed(2) + "×", mint, 15);
       break;
     }
     default:

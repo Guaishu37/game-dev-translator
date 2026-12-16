@@ -107,13 +107,24 @@ function render() {
       (mode !== "saved" || saved.has(t.id)) &&
       (!selected || t.category === categories[selected]),
   );
-  if (q && mode === "atlas")
-    data = data.filter(
-      (t) =>
-        [t.zh, t.en, t.category, ...t.aliases, ...t.engines].some((s) =>
-          s.toLowerCase().includes(q),
-        ) || results.some((r) => r.term === t),
-    );
+  if (q && mode === "atlas") {
+    const score = (t) => {
+      const exact = [t.id, t.zh, t.en].map((s) => s.toLowerCase());
+      const aliases = t.aliases.map((s) => s.toLowerCase());
+      if (exact.includes(q)) return 0;
+      if (exact.some((s) => s.startsWith(q)) || aliases.includes(q)) return 1;
+      if ([...exact, ...aliases].some((s) => s.includes(q))) return 2;
+      if ([t.category, ...t.engines].some((s) => s.toLowerCase().includes(q)))
+        return 3;
+      if (results.some((r) => r.term === t)) return 4;
+      return 9;
+    };
+    data = data
+      .map((t, idx) => ({ t, s: score(t), idx }))
+      .filter((x) => x.s < 9)
+      .sort((a, b) => a.s - b.s || a.idx - b.idx)
+      .map((x) => x.t);
+  }
   $("categories").innerHTML = categories
     .map(
       (name, i) =>
@@ -264,9 +275,24 @@ async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
     toast("已复制");
-  } catch {
-    prompt("请手动复制", text);
-  }
+    return;
+  } catch {}
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    if (ok) {
+      toast("已复制");
+      return;
+    }
+  } catch {}
+  prompt("请手动复制", text);
 }
 const modal = $("modal");
 const closeButton =
@@ -335,6 +361,12 @@ function detail(t) {
       playing = false;
       play();
       time += 1 / 30;
+      draw();
+    },
+    () => {
+      time = 0.02;
+      playing = true;
+      play();
       draw();
     },
   );
@@ -439,24 +471,13 @@ function route() {
   if (!$("library").hidden) render();
 }
 window.onhashchange = route;
-const spotChecks = {
-  bloom: "调低强度，亮部周围的光晕应缩小，主体的纹理仍然清楚。",
-  emission: "降低环境照明后，物体自身仍然可见。",
-  point: "让旁边的物体靠近光源，检查受光面是否变亮。",
-  dof: "把焦点从近处移到远处，检查两处清晰度的变化。",
-  trail: "运动时轨迹连续，停止后轨迹在约定时间内淡出。",
-  particle: "观察单个亮点，检查生成、移动、淡出和消失的时机。",
-  shake: "在触发点前后逐帧回放，确认震动只在指定时机出现，结束后没有偏移。",
-  exposure: "在暗处与亮处往返，确认亮度平稳恢复且没有持续闪烁。",
-  vignette: "横移镜头，暗边应固定在画面四周，中央亮度保持稳定。",
-  grade: "切换调色前后，检查整体冷暖和关键物体的辨识度。",
-  ik: "移动目标到不同高度，检查末端能否贴合、关节有无反折。",
-  coyote: "分别在刚离开平台和超过宽限时间后按跳，检查能否起跳。",
-  buffer: "分别在落地前后按键，检查有效窗口内的输入是否只触发一次。",
-  fov: "在同一位置对照触发前后的可见范围，效果结束后检查是否恢复。",
-  hitstop: "慢放接触瞬间，检查短暂停顿和恢复时机。",
-  duck: "对照说话前后音乐响度，检查人声清晰度和恢复时机。",
-};
+function termCheck(term, negative) {
+  if (typeof GameLexKnowledge !== "undefined")
+    return GameLexKnowledge.checkOf(term, negative);
+  return negative
+    ? "回放对应片段，确认未出现该效果。"
+    : "对照调整「" + term.control + "」前后的画面，检查是否符合预期。";
+}
 function analyze() {
   const text = $("wish").value.trim(),
     { results, unknown } = translate(text, terms);
@@ -476,10 +497,23 @@ function analyze() {
       : "暂时没认出来。试着说清楚什么东西、什么时候、发生什么变化。";
     return;
   }
+  const incIds = new Set(results.filter((r) => !r.negative).map((r) => r.term.id));
+  const conflicts = [
+    ...new Set(
+      results
+        .filter((r) => r.negative && incIds.has(r.term.id))
+        .map((r) => r.term.zh),
+    ),
+  ];
   area.innerHTML =
     "<h2>识别到 " +
     results.length +
     " 个效果</h2><p>点击术语看演示，取消勾选可从候选清单移除。</p>" +
+    (conflicts.length
+      ? '<div class="conflictBox" role="alert">⚠️ 检测到前后冲突：<b>' +
+        esc(conflicts.join("、")) +
+        "</b> 同时出现在想要与排除中，请取消勾选不需要的一项。</div>"
+      : "") +
     results
       .map(
         ({ term, part, negative }, i) =>
@@ -533,8 +567,7 @@ function analyze() {
         "　" +
         (negative
           ? "回放对应片段，确认未出现该效果。"
-          : spotChecks[term.id] ||
-            "对照调整「" + term.control + "」前后的画面，检查是否符合预期。")
+          : termCheck(term, false))
       );
     });
     $("brief").value =
@@ -706,27 +739,47 @@ for (const button of $("platforms").children)
     }
   };
 $("promptCopy").onclick = () => copy($("promptText").innerText.trim());
+if ($("copyMcp"))
+  $("copyMcp").onclick = () => copy($("mcpCmd").innerText.trim());
 function runExample(event) {
   event?.preventDefault();
-  const q = $("toolInput").value;
+  const tool = $("toolName").value,
+    q = $("toolInput").value.trim(),
+    engine = $("toolEngine")?.value || undefined;
   try {
-    const data = GameLex.run(
-      $("toolName").value,
-      $("toolName").selectedIndex
-        ? { query: q }
-        : { text: q, engine: "Unreal" },
-    );
+    let args;
+    if (tool === "gamelex_lookup") args = engine ? { query: q, engine } : { query: q };
+    else if (tool === "gamelex_compare") {
+      const ids = q
+        .split(/[，,\s/]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      args = engine ? { ids, engine } : { ids };
+    } else if (tool === "gamelex_list") {
+      args = {};
+      if (q) args.category = q;
+      if (engine) args.engine = engine;
+    } else args = engine ? { text: q, engine } : { text: q };
+    const data = GameLex.run(tool, args);
     $("toolOutput").textContent = JSON.stringify(data, null, 2);
   } catch (error) {
     $("toolOutput").textContent = error.message;
   }
 }
 $("toolName").onchange = () => {
-  const lookup = $("toolName").selectedIndex;
-  $("toolInput").maxLength = lookup ? 100 : 2500;
-  $("toolInput").value = lookup ? "IK" : "背景虚一点，镜头不要抖";
+  const tool = $("toolName").value;
+  $("toolInput").maxLength = tool === "gamelex_translate" ? 2500 : 100;
+  $("toolInput").value =
+    tool === "gamelex_lookup"
+      ? "IK"
+      : tool === "gamelex_compare"
+        ? "bloom, emission"
+        : tool === "gamelex_list"
+          ? "光照"
+          : "背景虚一点，镜头不要抖";
   runExample();
 };
+if ($("toolEngine")) $("toolEngine").onchange = runExample;
 $("tryTool").onsubmit = runExample;
 runExample();
 $("atlasLink").classList.add("active");

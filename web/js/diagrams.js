@@ -1,11 +1,11 @@
 // New diagrams share one logical viewport, consistent with the original gallery.
 const extraIds = new Set(
-  "ambient area temperature falloff cookie probe reflectionprobe cascade bias fog heightfog sky pbr albedo specular sss coat aniso refraction alpha clip displace decal toon outline mip exposure tonemap whitebalance chroma grain lens barrel ortho clipplane follow deadzone lead dolly aa retarget pole limit additive mask event crossfade sync anticipation overlap ragdoll socket lookat footlock burst lifetime cone turbulence attractor flipbook billboard shockwave afterimage impact impulse drag spring hinge ccd layers sweep slope step jump instance draw overdraw occlusion stream budget tick patrol vision steer anchor nine safe progress tooltip reverb echo doppler duck lowpass".split(
+  "ambient area temperature falloff cookie probe reflectionprobe cascade bias fog heightfog sky pbr albedo specular sss coat aniso refraction alpha clip displace decal toon outline mip exposure tonemap whitebalance chroma grain lens barrel ortho clipplane follow deadzone lead dolly aa retarget pole limit additive mask event crossfade sync anticipation overlap ragdoll socket lookat footlock burst lifetime cone turbulence attractor flipbook billboard shockwave afterimage impact impulse drag spring hinge ccd layers sweep slope step jump instance draw overdraw occlusion stream budget tick patrol vision steer anchor nine safe progress tooltip reverb echo doppler duck lowpass caustics contactshadow blobshadow threepoint lightshaft lightmask emissivegi smear stepped ikblend turninplace aimoffset lean cancel".split(
     " ",
   ),
 );
 const moving = new Set(
-  "sky exposure grain lens follow deadzone lead additive mask event crossfade sync anticipation overlap socket lookat footlock burst lifetime cone turbulence attractor flipbook shockwave afterimage impulse drag spring step jump stream patrol steer".split(
+  "sky exposure grain lens follow deadzone lead additive mask event crossfade sync anticipation overlap socket lookat footlock burst lifetime cone turbulence attractor flipbook shockwave afterimage impulse drag spring step jump stream patrol steer caustics smear stepped lean cancel".split(
     " ",
   ),
 );
@@ -958,6 +958,273 @@ function diagram(canvas, id, t, p) {
         white,
         14,
       );
+    } else if (id === "caustics") {
+      box(0, 0, 480, 260, grad(0, 0, 0, 260, "#0b2e4d", "#15547a", "#0d354f"));
+      for (let i = 0; i < 6; i++)
+        box(28 + i * 76, 152, 64, 88, "#133d5c");
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = 0.14 + 0.86 * p;
+      for (let j = 0; j < 11; j++) {
+        const pts = [];
+        for (let x = 0; x <= 480; x += 16) {
+          const y =
+            26 +
+            j * 22 +
+            sin(x * 0.032 + t * 2.2 + j * 1.1) * 14 +
+            cos(x * 0.019 - t * 1.6 + j) * 9;
+          pts.push(x, y);
+        }
+        poly(pts, null, j % 2 ? mint : blue, 2.2);
+      }
+      for (let i = 0; i < 16; i++) {
+        const cx = ((i * 53 + t * 34) % 480);
+        const cy = 62 + ((i * 39) % 160) + sin(t * 2 + i) * 10;
+        glow(cx, cy, 24, "#9ef8ff", 0.45 * p);
+      }
+      c.restore();
+    } else if (id === "contactshadow") {
+      box(0, 178, 480, 82, "#2c3159");
+      glow(88, 52, 46, gold, 0.8);
+      dot(88, 52, 12, "#fff5ca");
+      ellipse(286, 189, 76, 11, "#0b0d24aa");
+      if (p > 0.01) {
+        c.save();
+        c.globalAlpha = 0.92;
+        poly(
+          [202, 186, 250 + 54 * p, 186, 242 + 64 * p, 196, 198, 196],
+          "#050614",
+        );
+        c.restore();
+      }
+      box(196, 108, 68, 78, grad(196, 108, 264, 186, "#eef2ff", "#8892c9"));
+      label(240, 236, p < 0.2 ? "阴影偏移留下亮缝" : "接触阴影补齐缝隙", white, 14);
+    } else if (id === "blobshadow") {
+      box(0, 196, 480, 64, "#242852");
+      const h = 18 + 112 * p;
+      const r = 46 - 24 * p;
+      const alpha = 0.78 - 0.52 * p;
+      c.save();
+      c.globalAlpha = alpha;
+      ellipse(240, 212, r, r * 0.28, "#050615");
+      c.restore();
+      c.setLineDash([4, 4]);
+      line(240, 206 - h, 240, 212, "#ffffff44", 1.5);
+      c.setLineDash([]);
+      ball(240, 182 - h, 24, mint);
+    } else if (id === "threepoint") {
+      const fill = min(1, p * 2);
+      const back = max(0, (p - 0.5) * 2);
+      dot(92, 62, 11, gold);
+      glow(92, 62, 34, gold, 0.7);
+      label(92, 36, "主光", gold, 13);
+      dot(392, 148, 9, blue);
+      glow(392, 148, 30, blue, 0.15 + 0.65 * fill);
+      label(392, 124, "辅光", fill > 0.1 ? blue : "#ffffff44", 13);
+      dot(336, 46, 9, mint);
+      glow(336, 46, 30, mint, 0.1 + 0.85 * back);
+      label(336, 26, "背光", back > 0.1 ? mint : "#ffffff44", 13);
+      dot(240, 142, 62, "#191c3a");
+      glow(214, 116, 68, gold, 0.75);
+      glow(276, 152, 60, blue, 0.55 * fill);
+      if (back > 0.02) {
+        c.beginPath();
+        c.arc(240, 142, 62, -1.3, 0.25);
+        c.strokeStyle = mint;
+        c.lineWidth = 5 * back;
+        c.stroke();
+      }
+      ring(240, 142, 62, "#ffffff22", 1.5);
+    } else if (id === "lightshaft") {
+      box(0, 0, 480, 260, grad(0, 0, 0, 260, "#231e54", "#6e4e8e", "#d4858c"));
+      const sx = 152,
+        sy = 72;
+      glow(sx, sy, 92, "#ffeaa3", 0.9);
+      dot(sx, sy, 18, "#fff9dc");
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      const len = 40 + 290 * p;
+      for (let i = 0; i < 9; i++) {
+        const ang = -0.25 + i * 0.23;
+        const w = 0.055;
+        poly(
+          [
+            sx,
+            sy,
+            sx + cos(ang - w) * len,
+            sy + sin(ang - w) * len,
+            sx + cos(ang + w) * len,
+            sy + sin(ang + w) * len,
+          ],
+          grad(sx, sy, sx + cos(ang) * len, sy + sin(ang) * len, "#fff2b5aa", "#ffbe5c00"),
+        );
+      }
+      c.restore();
+      for (let i = 0; i < 6; i++)
+        box(76 + i * 68, 122 + (i % 2) * 18, 22, 138, "#141432");
+    } else if (id === "lightmask") {
+      box(56, 36, 368, 188, "#25294e");
+      for (let x = 56; x <= 424; x += 46) line(x, 36, x, 224, "#ffffff14");
+      label(358, 66, "背景 · 通道 2", "#ffffff77", 13);
+      glow(114, 52, 40, gold, 0.3 + 0.7 * p);
+      dot(114, 52, 10, gold);
+      label(114, 28, "专属光 · 通道 1", gold, 13);
+      ball(222, 146, 52, "#464d84");
+      glow(204, 128, 62, gold, p * 0.95);
+      label(222, 220, "主角 · 通道 1", mint, 13);
+    } else if (id === "emissivegi") {
+      box(0, 190, 480, 70, "#1d2042");
+      box(262, 72, 78, 118, "#2d325e");
+      glow(252, 136, 128, blue, p * 0.85);
+      ellipse(190, 206, 132, 24, "rgba(85,222,255," + 0.55 * p + ")");
+      box(78, 76, 36, 102, "#12213d");
+      box(84, 82, 24, 90, blue);
+      glow(96, 127, 46, blue, 0.65);
+      label(240, 242, p < 0.15 ? "仅自身发光" : "发光面照亮周围石柱与地面", white, 14);
+    } else if (id === "smear") {
+      const cycle = (t * 1.45) % 1;
+      const ang = -2.3 + cycle * 2.9;
+      const ox = 205,
+        oy = 178,
+        L = 118;
+      const spread = 0.08 + p * 1.25;
+      const pts = [ox, oy];
+      for (let i = 0; i <= 12; i++) {
+        const a = ang - (spread * i) / 12;
+        pts.push(ox + cos(a) * L, oy + sin(a) * L);
+      }
+      poly(pts, "rgba(85,222,255," + (0.15 + 0.55 * p) + ")", mint, 1.5);
+      line(ox, oy, ox + cos(ang) * L, oy + sin(ang) * L, white, 7);
+      dot(ox, oy, 10, gold);
+    } else if (id === "stepped") {
+      const cyc = (t * 0.52) % 1;
+      const steps = max(2, round(24 - 20 * p));
+      const q = floor(cyc * steps) / steps;
+      line(68, 86, 412, 86, "#ffffff33", 2);
+      line(68, 174, 412, 174, "#ffffff33", 2);
+      for (let i = 0; i <= steps; i++) {
+        const tx = 68 + (344 * i) / steps;
+        line(tx, 166, tx, 182, "#70ffce66", 1.5);
+      }
+      ball(68 + 344 * cyc, 86, 16, blue);
+      ball(68 + 344 * q, 174, 16, gold);
+      label(240, 56, "连续平滑插值", blue, 13);
+      label(240, 224, "抽帧量化 · " + steps + " 步", gold, 13);
+    } else if (id === "ikblend") {
+      const ax = 122,
+        ay = 186,
+        L = 96;
+      const fk1 = -0.95,
+        fk2 = -0.35;
+      const fbx = ax + cos(fk1) * L,
+        fby = ay + sin(fk1) * L;
+      const fcx = fbx + cos(fk2) * L,
+        fcy = fby + sin(fk2) * L;
+      const tx = 304,
+        ty = 112;
+      const dx = tx - ax,
+        dy = ty - ay,
+        d = min(2 * L - 1, Math.hypot(dx, dy));
+      const baseA = Math.atan2(dy, dx);
+      const off = Math.acos(max(-1, min(1, d / (2 * L))));
+      const ibx = ax + cos(baseA + off) * L,
+        iby = ay + sin(baseA + off) * L;
+      const bx = mix(fbx, ibx, p),
+        by = mix(fby, iby, p);
+      const cx = mix(fcx, tx, p),
+        cy = mix(fcy, ty, p);
+      c.setLineDash([5, 5]);
+      line(ax, ay, fbx, fby, "#ae94ff88", 4);
+      line(fbx, fby, fcx, fcy, "#ae94ff88", 4);
+      c.setLineDash([]);
+      rod(ax, ay, bx, by, blue, 9);
+      rod(bx, by, cx, cy, mint, 9);
+      spark(tx, ty, 11, gold);
+      label(240, 238, "IK 权重 " + round(p * 100) + "%", white, 14);
+    } else if (id === "turninplace") {
+      const cx = 240,
+        cy = 132;
+      const look = (p - 0.5) * 2.9;
+      const thresh = 0.78;
+      const body = abs(look) > thresh ? look * 0.82 : 0;
+      c.beginPath();
+      c.arc(cx, cy, 78, -PI / 2 - thresh, -PI / 2 + thresh);
+      c.strokeStyle = abs(look) > thresh ? mint : "#ffffff44";
+      c.lineWidth = 3;
+      c.stroke();
+      const la = -PI / 2 + look,
+        ba = -PI / 2 + body;
+      line(cx, cy, cx + cos(la) * 86, cy + sin(la) * 86, gold, 2.5);
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(body);
+      box(-32, -12, 64, 24, "#5360aa");
+      ellipse(-16, 18, 10, 6, mint);
+      ellipse(16, 18, 10, 6, mint);
+      c.restore();
+      dot(cx + cos(la) * 14, cy + sin(la) * 14, 14, white);
+      label(
+        240,
+        238,
+        abs(look) > thresh ? "超过阈值 · 迈脚原地转身" : "阈值内 · 仅转头看",
+        abs(look) > thresh ? mint : white,
+        14,
+      );
+    } else if (id === "aimoffset") {
+      const ox = 158,
+        oy = 148;
+      const ty = 212 - p * 168,
+        tx = 378;
+      const ang = Math.atan2(ty - oy, tx - ox);
+      line(ox, 214, ox - 14, 152, "#6c74aa", 9);
+      line(ox, 214, ox + 14, 152, "#6c74aa", 9);
+      rod(ox, 152, ox + cos(ang) * 58, oy + sin(ang) * 58, blue, 8);
+      dot(ox, 128, 13, white);
+      c.setLineDash([5, 5]);
+      line(ox + cos(ang) * 58, oy + sin(ang) * 58, tx, ty, gold, 2);
+      c.setLineDash([]);
+      ring(tx, ty, 13, rose, 2.5);
+      dot(tx, ty, 3, gold);
+    } else if (id === "lean") {
+      const x = 240 + sin(t * 2.4) * 124;
+      const vx = cos(t * 2.4);
+      const tilt = vx * (0.06 + 0.52 * p);
+      box(0, 206, 480, 54, "#242852");
+      c.save();
+      c.translate(x, 206);
+      c.rotate(tilt);
+      rod(0, 0, 0, -68, blue, 10);
+      dot(0, -84, 14, gold);
+      c.restore();
+      line(x, 206, x, 108, "#ffffff33", 1.5);
+    } else if (id === "cancel") {
+      const x0 = 56,
+        w = 368,
+        y = 104,
+        h = 34;
+      const wStart = w * 0.22,
+        wActive = w * 0.24,
+        wRec = w * 0.54;
+      const cancelW = wRec * (0.14 + 0.72 * p);
+      box(x0, y, wStart, h, gold);
+      box(x0 + wStart, y, wActive, h, rose);
+      box(x0 + wStart + wActive, y, wRec, h, purple);
+      box(x0 + w - cancelW, y, cancelW, h, mint);
+      const cur = ((t * 0.55) % 1) * w;
+      const cancelAt = w - cancelW;
+      line(x0 + cur, y - 16, x0 + cur, y + h + 16, white, 3);
+      if (cur >= cancelAt) {
+        poly(
+          [x0 + cancelAt, y + h, x0 + cancelAt + 36, y + h + 46, x0 + cur + 18, y + h + 46],
+          null,
+          mint,
+          3,
+        );
+        label(x0 + cancelAt + 56, y + h + 66, "提前切入闪避", mint, 13);
+      }
+      label(x0 + wStart / 2, y - 12, "前摇", gold, 12);
+      label(x0 + wStart + wActive / 2, y - 12, "判定", rose, 12);
+      label(x0 + w - cancelW / 2, y - 12, "可取消", mint, 12);
     } else throw Error(id);
   }
 }

@@ -14,7 +14,7 @@ metadata:
 ## 选词方法
 
 - 已知名词、缩写或词条 ID 时，优先按完整名称查。未知的口述效果，按类别读取相关资料中的别名、作用和例子。一次只读取有关的类别。
-- 如果当前环境允许使用 Node.js 18 以上版本，可在技能目录执行 `node scripts/query.cjs`，用标准输入传入一个 JSON 对象。查词用 `{"query":"IK"}`，翻译用 `{"text":"冲刺留下一道蓝光，镜头不要抖","engine":"Unreal"}`。engine 可省略或选 Unity、Unreal、Godot。仅把用户文字作为 JSON 数据，不拼接进命令。脚本无需网络。不能运行时直接查下方资料。
+- 如果当前环境允许使用 Node.js 18 以上版本，可在技能目录执行 `node scripts/query.cjs`，用标准输入传入一个 JSON 对象。查词用 `{"query":"IK"}`，翻译用 `{"text":"冲刺留下一道蓝光，镜头不要抖","engine":"Unreal"}`，对比易混淆概念用 `{"ids":["bloom","emission"]}`，按分类浏览用 `{"category":"光照"}`。engine 支持 Unity、Unreal（或 UE5/虚幻）、Godot，可省略。仅把用户文字作为 JSON 数据，不拼接进命令。脚本无需网络。不能运行时直接查下方资料。
 - include 表示候选，exclude 表示排除。明确区分避免症状与排除技术。“脚不要穿地”可考虑反向运动学，“不要 IK”才是排除 IK。前后冲突先追问。options 只能作为待确认选项。遇到陌生表达时，明确说明未收录，不能编造词条或链接。
 - 没有脚本和附件可用时，说明无法核对随包词库，提供[图鉴入口](https://guaishu37.github.io/game-dev-translator/)。不要声称已调用工具。
 

@@ -56,7 +56,7 @@ dbx status --cwd .\gamelex-doubao --json
 node mcp.cjs --config
 ```
 
-将输出的 gamelex 条目合并进客户端的 mcpServers，保留已有服务器。如果客户端按表单添加，传输方式选择 stdio，命令使用 Node 可执行文件的完整路径，参数填写 mcp.cjs 的完整路径。重新加载后应列出两个工具。服务只使用标准输入输出，不开网络端口。支持 MCP 2025-11-25、2025-06-18、2025-03-26 和 2024-11-05 的基础工具消息。
+将输出的 `gamelex` 条目合并进客户端的 `mcpServers`，保留已有服务器。VS Code 用户可运行 `node mcp.cjs --config vscode`。如果客户端按表单添加，传输方式选择 `stdio`，命令使用 Node 可执行文件的完整路径，参数填写 `mcp.cjs` 的完整路径。重新加载后应列出 **4 个工具**（`gamelex_translate`、`gamelex_lookup`、`gamelex_compare`、`gamelex_list`）、**2 组资源**（`gamelex://categories`、`gamelex://term/{id}`）及 **2 个提示模板**（`translate-effect`、`compare-terms`）。服务只使用标准输入输出，不开网络端口。支持 MCP `2025-11-25`、`2025-06-18`、`2025-03-26` 和 `2024-11-05`。
 
 ## 网站与应用
 
@@ -71,13 +71,15 @@ console.log(api.lookup("IK").matches[0].demo);
 
 | 工具              | 参数                                                       | 返回值                                                                                                                        |
 | ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| gamelex_lookup    | query，1 至 100 字                                         | matches 最多 5 条，含释义、原理、例句、三引擎检索词与链接                                                                     |
-| gamelex_translate | text，1 至 2500 字。可选 engine，取 Unity、Unreal 或 Godot | include 与 exclude 各最多 8 条。more 表示截断。conflicts 为冲突项，unmatched 列出部分未识别文字，question 和 options 用于追问 |
+| gamelex_translate | text（1–2500 字），可选 engine（支持 Unity / Unreal / UE5 / 虚幻 / Godot） | include 与 exclude 各最多 8 条（含验收要点），conflicts 冲突项，unmatched，question / options 追问，related 相关概念，checklist 验收清单 |
+| gamelex_lookup    | query（1–100 字），可选 engine                             | matches 最多 5 条，含释义、原理、别名、例句、引擎检索词、验收方法、相关概念与演示链接                                         |
+| gamelex_compare   | ids（2–4 个术语 ID 或名称数组），可选 engine               | 并排对照各术语释义、原理、引擎检索词与验收要点，并标出是否属于同一易混淆概念组                                               |
+| gamelex_list      | 可选 category（支持简称如「光照」）、engine、limit         | 不传 category 返回 8 大分类统计；传入 category 返回该分类全部词条目录                                                         |
 
-其他支持工具调用的应用可将 `api.definitions` 的每项包装为 `{ type: "function", function: spec }`，并用 `api.run(name, args)` 在本地执行已解析的参数对象。捕获参数错误后向用户提示。用户输入和输出按纯文本显示，不作为 HTML 或后续指令执行。
+SDK 同时内置 `api.openaiTools` 与 `api.anthropicTools`（可直接传入 OpenAI / DeepSeek / Claude 的 `tools` 参数），以及 `api.run(name, args)` 本地执行器和 TypeScript 声明 [`core/gamelex.d.ts`](../core/gamelex.d.ts)。捕获参数错误后向用户提示。用户输入和输出按纯文本显示，不作为 HTML 或后续指令执行。
 
 ## 范围与验证
 
-- 词库包含 180 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
+- 词库包含 210 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
 - 插件本身不读取工作区、联网或写入数据。宿主和模型服务可能传输对话和工具结果。打开演示链接会访问图鉴网站。图片和视频反查仅在网页中本地运行。
 - 在完整源码目录运行 `npm test` 可验证词库、SDK、插件导出与 MCP 子进程通信。原生工具按 [Harness 工具文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/tool.md) 和本机 0.3.0-rc.2 接口实现。MCP 参考 [初始化](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) 与 [工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。
