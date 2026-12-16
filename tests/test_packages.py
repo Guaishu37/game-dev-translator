@@ -14,7 +14,7 @@ dist = root / "dist"
 terms = json.loads(subprocess.check_output(
     ["node", "-e", "process.stdout.write(JSON.stringify(require('./core/terms.js')))"], cwd=root))
 ids = [t["id"] for t in terms]
-assert len(ids) == 210
+assert len(ids) == 240
 
 with TemporaryDirectory() as temp:
     def unpack(key):

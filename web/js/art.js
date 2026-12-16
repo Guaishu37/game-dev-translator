@@ -135,7 +135,10 @@ function studio(canvas, width = 480, height = 260) {
   };
 }
 function demo(canvas, id, t, p) {
-  if (typeof stages !== "undefined" && stages.has(id)) return platformDemo(canvas,id,t,p);
+  if (typeof jargonIds !== "undefined" && jargonIds.has(id))
+    return jargonDemo(canvas, id, t, p);
+  if (typeof stages !== "undefined" && stages.has(id))
+    return platformDemo(canvas, id, t, p);
   if (extraIds.has(id)) return diagram(canvas, id, t, p);
   const {
     c,

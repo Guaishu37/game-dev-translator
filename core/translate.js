@@ -100,6 +100,36 @@ const conceptRules = {
   displace: paired("草地|草丛|树叶|水面|旗子", "随风|风吹|摆动|起伏|波浪"),
   daynight: paired("白天|夜晚|黑夜|日夜|昼夜", "交替|变化|切换|循环"),
   flash: paired("打中|受击|挨打|砍中|命中|碰壁", "闪白|闪红|变白一下|闪一下白|亮白一下"),
+  zfight: paired("贴片|面片|模型|墙面|重面", "打架|闪烁|穿插|花屏|Z冲突"),
+  backface: paired("背面|反面|模型内部|单面", "透明|看不见|穿帮|剔除|双面"),
+  triplanar: paired("悬崖|陡坡|山壁|山体", "拉丝|拉伸|免展UV|三平面"),
+  dither: paired("柱子|遮挡|模型|半透明", "网点|点阵|抖动镂空|马赛克渐隐"),
+  fresnel: paired("斜看|斜角|掠射|水面边缘", "反光|更亮|镜面|菲涅尔"),
+  pixelate: paired("画面|3D|场景|风格", "像素化|马赛克|像素滤镜|低分辨率"),
+  parallaxoccl: paired("砖墙|石墙|平面|砖缝", "假立体|凹槽|视差遮挡|POM"),
+  texel: paired("贴图|材质|相邻物体", "清晰度不均|一边糊|纹素密度|精度不均"),
+  hitbox: paired("攻击|挥砍|招式|刀风|受击", "判定框|判定盒|攻击框|受击框|空气刀"),
+  telegraph: paired("Boss|技能|攻击|地上|地面", "红圈预警|预警|起手提示|地毯|预告"),
+  radialblur: paired("四周|冲刺|加速|重击", "径向模糊|放射模糊|速度线|四周拉丝"),
+  heatwave: paired("火焰|火堆|热空气|喷气|爆炸", "热浪|扭曲|空气波纹|晃动"),
+  fow: paired("地图|未探索|探图|视野外", "战争迷雾|黑雾|迷雾|驱散"),
+  floatingtext: paired("头顶|命中|暴击|扣血", "飘字|跳字|伤害数字|数字弹起"),
+  ghostpreview: paired("建造|摆放|放置|建筑", "虚影|绿红预览|半透明预览|落位提示"),
+  lerp: paired("两点|起点|数值|位置", "插值|Lerp|按比例混合|渐变"),
+  procgen: paired("地图|地牢|肉鸽|关卡", "随机生成|程序化生成|种子生成|PCG"),
+  grid: paired("建筑|方块|模块|拖动", "对齐格子|网格吸附|吸附|Snap"),
+  quadtree: paired("大地图|海量单位|附近敌人", "四叉树|空间分区|九宫格|空间划分"),
+  netinterp: paired("联机|远程玩家|网络包", "瞬移|网络插值|平滑补帧|快照插值"),
+  clientpred: paired("联机|网络延迟|按键", "本地先动|客户端预测|拉回校正"),
+  rubberband: paired("落后|第一名|赛车|比赛", "追赶|橡皮筋|动态难度|落后加速"),
+  diegetic: paired("背甲|武器|装备|世界内", "血条|电量|叙事性UI|无HUD"),
+  minimap: paired("右上角|角落|大地图", "小地图|雷达图|小地图缩放"),
+  offscreen: paired("屏幕外|视野外|边缘", "箭头|方向标|屏外指示|贴边提示"),
+  typewriter: paired("对白|对话|字幕|文字", "逐字|打字机|一个个蹦"),
+  subtitles: paired("字幕|文字|雪地", "黑底|衬底|看不清|背景板"),
+  pitchvar: paired("脚步声|枪声|高频音效", "随机音高|变调|防机械|太重复"),
+  audiopool: paired("爆炸|同时发声|音效太多", "爆音|声道上限|限流|抢占"),
+  crossfadeaudio: paired("BGM|背景音乐|探索|战斗音乐", "无缝切歌|淡入淡出|过渡切换|交叉淡化"),
 };
 // Match visible passages and keep negative instructions out of the positive brief.
 function translate(input, dictionary) {
@@ -157,7 +187,7 @@ function translate(input, dictionary) {
   for (const chunk of input
     .normalize("NFKC")
     .split(
-      /[，。！？,!?；;\n]|\.(?!\d)|(?:但是|然后|同时|而且|但是要|还要|改成|只要|并且|但要|而是|再让)|但(?!是)|(?<!脚|脚底|脚掌|关节|镜头|相机|画面|视角|屏幕|背景|远处|音乐|角色|灯光|手掌|人物|身后|四周|四角)(?=不要|别让|不想|不需要|不希望|不用)/,
+      /[，。！？,!?；;\n]|\.(?!\d)|(?:但是|然后|同时|而且|但是要|还要|改成|只要|并且|但要|而是|再让)|但(?!是)|(?<!脚|脚底|脚掌|关节|镜头|相机|画面|视角|屏幕|背景|远处|音乐|角色|灯光|手掌|人物|身后|四周|四角|贴图|悬崖|陡坡|子弹|脚步声|音效)(?=不要|别让|不想|不需要|不希望|不用)/,
     )) {
     const part = chunk.trim();
     if (!part) continue;
@@ -249,6 +279,18 @@ function translate(input, dictionary) {
           /(?:别|不要|不能|避免|去掉|消除).{0,5}(?:阴影条纹|阴影痤疮|影子漂浮|阴影漂浮)/.test(
             part,
           )) ||
+        (term.id === "zfight" &&
+          /(?:别|不要|不能|避免|去掉|消除|解决).{0,5}(?:闪烁|打架|重面闪|花屏)/.test(
+            part,
+          )) ||
+        (term.id === "triplanar" &&
+          /(?:别|不要|不能|避免|解决|修复).{0,5}(?:拉丝|拉伸)/.test(part)) ||
+        (term.id === "netinterp" &&
+          /(?:别|不要|不能|避免|解决|防).{0,4}(?:瞬移|一卡一卡)/.test(part)) ||
+        (term.id === "pitchvar" &&
+          /(?:别|不要|不能|避免|防).{0,5}(?:机械|重复|太单调)/.test(part)) ||
+        (term.id === "audiopool" &&
+          /(?:别|不要|不能|避免|防).{0,4}(?:爆音|炸耳)/.test(part)) ||
         (term.id === "iframes" &&
           /(?:翻滚|闪避|受伤|受击|挨打).{0,8}(?:不掉血|不扣血|不受伤|不会扣血|不再扣血)/.test(
             part,

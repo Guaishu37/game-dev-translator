@@ -20,7 +20,7 @@ with serve_site() as base_url, sync_playwright() as playwright:
     page.goto(base_url + "/index.html")
     cards = page.locator(".card")
     print(cards.count(), errors)
-    assert cards.count() == 210 and not errors
+    assert cards.count() == 240 and not errors
     page.wait_for_function(
         "document.querySelector('.thumb canvas').getContext('2d').getImageData(2,2,1,1).data[3] > 0"
     )
@@ -77,7 +77,7 @@ with serve_site() as base_url, sync_playwright() as playwright:
     page.keyboard.press("Escape")
     page.wait_for_selector("dialog", state="hidden")
     page.locator(".card a").first.click()
-    for i in range(210):
+    for i in range(240):
         assert page.locator("dialog").is_visible()
         slider = page.locator("#strength")
         slider.press("End")

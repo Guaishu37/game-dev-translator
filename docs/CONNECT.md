@@ -80,6 +80,6 @@ SDK 同时内置 `api.openaiTools` 与 `api.anthropicTools`（可直接传入 Op
 
 ## 范围与验证
 
-- 词库包含 210 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
+- 词库包含 240 个词条。匹配基于别名、短语、否定规则和相似片段。指代、双重否定、连续口述可能被误判。冲突项先确认，候选项由人选定。检索词随引擎版本与管线变化。
 - 插件本身不读取工作区、联网或写入数据。宿主和模型服务可能传输对话和工具结果。打开演示链接会访问图鉴网站。图片和视频反查仅在网页中本地运行。
 - 在完整源码目录运行 `npm test` 可验证词库、SDK、插件导出与 MCP 子进程通信。原生工具按 [Harness 工具文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/tool.md) 和本机 0.3.0-rc.2 接口实现。MCP 参考 [初始化](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) 与 [工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。

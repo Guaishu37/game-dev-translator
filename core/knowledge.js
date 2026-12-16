@@ -73,7 +73,37 @@ stepped key ease loop pingpong
 ikblend ik fk footlock crossfade
 turninplace aimoffset lookat turnrate root
 lean overlap anticipation blend sprint
-cancel event anticipation hitstop iframes`
+cancel event anticipation hitstop iframes
+zfight bias clipplane decal
+backface cull mesh normal
+triplanar uv tiling normal
+dither alpha clip fade
+fresnel rim specular refraction
+pixelate aa mip toon
+parallaxoccl normal displace uv
+texel mip uv tiling
+hitbox collider trigger sweep iframes
+telegraph anticipation hitstop shockwave
+radialblur motion fov dash
+heatwave refraction turbulence particle
+fow occlusion vision minimap
+floatingtext damagebar pool ease
+ghostpreview collider trigger alpha
+lerp ease key blend
+procgen waypoint nav stream
+grid transform anchor prefab
+quadtree cull occlusion collider
+netinterp lerp follow tick
+clientpred netinterp buffer tick
+rubberband accel sprint budget
+diegetic progress damagebar anchor
+minimap ortho zoom offscreen fow
+offscreen waypoint minimap anchor
+typewriter tooltip fade ease
+subtitles safe anchor fade
+pitchvar audio reverb event
+audiopool pool duck audio
+crossfadeaudio duck fade reverb`
     .split("\n")
     .map((s) => s.split(" "));
 
@@ -114,6 +144,18 @@ cancel event anticipation hitstop iframes`
     blobshadow: "让角色起跳到不同高度，确认正下方圆影随离地高度缩小变淡。",
     ikblend: "在跑动与站立或攀爬切换时慢放观察，确认 IK 启停没有关节瞬间抽搐。",
     cancel: "在攻击前摇、判定和后摇阶段分别输入闪避，确认只在指定可取消窗口内打断。",
+    zfight: "旋转或拉远镜头观察重合面边缘，确认不会出现闪烁条纹。",
+    backface: "绕模型转到背面并确认薄片或室内墙面朝向符合预期。",
+    triplanar: "检查陡峭悬崖与水平地面的贴图接缝，确认竖面没有明显拉伸。",
+    dither: "让遮挡柱子挡在镜头与角色之间，确认点阵镂空过渡平滑且无排序穿帮。",
+    hitbox: "开启调试框逐帧回放攻击动画，核对红色攻击框仅在生效帧激活。",
+    telegraph: "计时预警出现到伤害生效的间隔，确认留出足够躲避反应时间。",
+    fow: "带角色走过再离开区域，确认三态（未探索黑、已探索灰、当前亮）切换正常。",
+    grid: "拖动放置多个模块，确认坐标均落在整数格点且无微小缝隙。",
+    clientpred: "在模拟 150ms 延迟下连续转向移动，确认按键响应即时且校正无剧烈抖动。",
+    offscreen: "旋转视角让目标离开屏幕四边，确认边缘箭头准确贴边并指向目标。",
+    pitchvar: "连续快速触发 10 次同一脚步声，确认无明显机械复读感。",
+    crossfadeaudio: "在探索与战斗边界来回触发切换，确认两首音乐平稳过渡无音量凹陷。",
   };
 
   // Semantic presets and one-shot trigger metadata for interactive demos.
@@ -202,10 +244,34 @@ cancel event anticipation hitstop iframes`
       ["标准", 68],
       ["沉重", 98],
     ],
+    zfight: [
+      ["重面闪烁", 0],
+      ["临界", 25],
+      ["轻微偏移", 60],
+      ["完全分离", 100],
+    ],
+    pixelate: [
+      ["原画", 0],
+      ["轻像素", 32],
+      ["复古", 68],
+      ["粗块", 100],
+    ],
+    dither: [
+      ["实心", 0],
+      ["轻网点", 36],
+      ["半透视", 68],
+      ["强镂空", 96],
+    ],
+    clientpred: [
+      ["本地 0ms", 0],
+      ["顺畅 60ms", 30],
+      ["高延迟 150ms", 68],
+      ["极端 250ms", 100],
+    ],
   };
 
   const triggerable = new Set(
-    "hitstop shake flash impact burst shockwave coyote buffer dash doublejump brake checkpoint damagebar knockback iframes cancel recoil mantle".split(
+    "hitstop shake flash impact burst shockwave coyote buffer dash doublejump brake checkpoint damagebar knockback iframes cancel recoil mantle hitbox telegraph floatingtext typewriter".split(
       " ",
     ),
   );

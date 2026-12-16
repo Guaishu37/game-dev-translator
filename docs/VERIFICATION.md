@@ -4,11 +4,11 @@
 
 ## 自动化测试覆盖
 
-- **词库与口述解析（`tests/test.js`）**：覆盖全部 210 个词条完整性、420 个中英文精确名检索、107 组真实中文口述样例（含正向组合、排除项、防症状白名单、别名消歧及否定后无多余追问回归）。
-- **SDK、插件与 MCP 协议（`tests/test-tools.cjs`）**：覆盖 630 次 SDK 查询、4 个标准工具（`gamelex_translate`、`gamelex_lookup`、`gamelex_compare`、`gamelex_list`）、引擎别名归一化、冲突检测、DeepSeek Harness 原生注册，以及 MCP stdio 子进程通信（`initialize`、`tools/*`、`resources/*`、`prompts/*`、空行容错、`2024-11-05` 兼容）。
+- **词库与口述解析（`tests/test.js`）**：覆盖全部 240 个词条完整性、480 个中英文精确名检索、127 组中文口述样例（含正向组合、排除项、防症状白名单、别名消歧及否定后无多余追问回归）。
+- **SDK、插件与 MCP 协议（`tests/test-tools.cjs`）**：覆盖 720 次 SDK 查询、4 个标准工具（`gamelex_translate`、`gamelex_lookup`、`gamelex_compare`、`gamelex_list`）、引擎别名归一化、冲突检测、DeepSeek Harness 原生注册，以及 MCP stdio 子进程通信（`initialize`、`tools/*`、`resources/*`、`prompts/*`、空行容错、`2024-11-05` 兼容）。
 - **离线分发包校验（`tests/test_packages.py`）**：在临时目录解压验证 4 个分发 ZIP（`gamelex-dsh.zip`、`gamelex-doubao.zip`、`gamelex-skill.zip`、`gamelex-editors.zip`），检查版本一致性、无敏感文件、豆包脚本标准输入查询、三引擎 JSON 索引及模拟 Unreal ToolMenus 注册。
 - **浏览器与 WebGL 验收（`tests/test_browser.py`、`tests/test_lab.py`、`tests/test_explore.py`）**：
-  - 全部 210 个词条弹窗打开、调参变化验证、动静帧标记一致性、快捷预设、概念同屏辨析、A/B 左右对比、收藏持久化、冲突提示、Markdown 导出及 320–1280px 多宽度防溢出检查。
+  - 全部 240 个词条弹窗打开、调参变化验证、动静帧标记一致性、快捷预设、概念同屏辨析、A/B 左右对比、收藏持久化、冲突提示、Markdown 导出及 320–1280px 多宽度防溢出检查。
   - WebGL 2 软件渲染（SwiftShader）验证光照/材质/骨骼三套场景拖拽与重置、912 组 2-Bone IK 解析校验、FK 关节控制、大视角防射线翻转及禁用 WebGL 后的 2D 回退。
   - 首页星标、猜词、星跃峡谷双跳/低重力单跳、画面反查三种样片/损坏图/WebM 采样、4 工具在线调试及零外网请求验证。
 

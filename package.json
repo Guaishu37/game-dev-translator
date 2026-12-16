@@ -1,8 +1,8 @@
 {
   "name": "game-dev-translator",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
-  "description": "译游 GameLex · 用中文描述游戏效果，反查三引擎开发术语与交互演示",
+  "description": "译游 GameLex · 游戏制作黑话白话解释与 240 条三引擎可视化术语词典",
   "private": true,
   "type": "commonjs",
   "scripts": {
